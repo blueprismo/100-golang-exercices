@@ -55,65 +55,67 @@ Create a system where:
 
 Since this is an infinite loop, the program will run forever, printing data as it's produced. This demonstrates real-time communication between goroutines.
 
+<!-- starter:start -->
 ```go
-// Exercise: Channels - Range (unbuffered)
-
-// In this exercise we will use the range keyword to iterate over a UNbuffered (sync) channel.
-// Create a unbuffered channel (type int)
-// Create a goroutine that:
-// Has an infinite loop -> prints the current second and waits for a second
-// Use the range iterator in the main function to see each second
+// Exercise: Range over an unbuffered channel
+// Create an unbuffered int channel and a producer goroutine that sends the current second
+// every second (for example, 5 times, then closes the channel).
+// Iterate over the channel with range in main.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func second(c chan int){
-	
+func sendSeconds(c chan<- int) {
+	// TODO: Send time.Now().Second() each second, then close(c) when finished.
+	_ = c
+	_ = time.Second
 }
 
-func main () {
-	var c chan int = make(chan int)
-	go second(c)
-	
-	
+func main() {
+	c := make(chan int)
+	// TODO: Start sendSeconds(c) in a goroutine and range over c.
+	_, _ = c, sendSeconds
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Channels - Range (unbuffered)
-
-// In this exercise we will use the range keyword to iterate over a UNbuffered (sync) channel.
-// Create a unbuffered channel (type int)
-// Create a goroutine that:
-// Has an infinite loop -> prints the current second and waits for a second
-// Use the range iterator in the main function to see each second
+// Exercise: Range over an unbuffered channel
+// Stream values from a goroutine over an unbuffered channel and close it when done.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func second(c chan int){
-	for {
+func sendSeconds(c chan<- int) {
+	defer close(c)
+	for range 5 {
 		c <- time.Now().Second()
 		time.Sleep(time.Second)
 	}
 }
 
-func main () {
-	var c chan int = make(chan int)
+func main() {
+	c := make(chan int)
+	go sendSeconds(c)
 
-	go second(c)
-	
-	for element := range c {
-		fmt.Println(element)
+	for second := range c {
+		fmt.Println(second)
 	}
 }
 ```
+<!-- solution:end -->
 
 </details>

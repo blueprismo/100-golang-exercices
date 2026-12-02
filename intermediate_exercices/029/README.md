@@ -20,43 +20,49 @@ Exercise:
 - The function will take 2 integers as input (int)
 - The first returned value will be the sum of the arguments, and the second the substraction of them
 
+<!-- starter:start -->
 ```go
-package main
+// Exercise: Functions with multiple return values
+// Implement operation(x, y int) (int, int) returning (x + y, x - y).
 
-import "fmt"
-
-func operation() () {
-    
-}
-
-func main () {
-    // Your code goes here
-    
-}
-
-```
-
-<details>
-<summary> Solution: </summary>
-
-```golang
 package main
 
 import "fmt"
 
 func operation(x, y int) (int, int) {
-    var sum, substraction int
-    sum = x + y
-    substraction = x - y 
-    return sum, substraction
+	// TODO: Return sum and difference of x and y.
+	_, _ = x, y
+	return 0, 0
 }
 
-func main () {
-    // Your code goes here
-    sum, subs := operation(10,5)
-    fmt.Println(sum, subs)
+func main() {
+	sum, diff := operation(10, 5)
+	fmt.Println(sum, diff)
 }
-
 ```
+<!-- starter:end -->
+
+<details>
+<summary>Solution:</summary>
+
+<!-- solution:start -->
+```go
+// Exercise: Functions with multiple return values
+// Return both the sum and difference of two integers.
+
+package main
+
+import "fmt"
+
+func operation(x, y int) (int, int) {
+	return x + y, x - y
+}
+
+func main() {
+	sum, diff := operation(10, 5)
+	fmt.Println(sum, diff)
+}
+```
+<!-- solution:end -->
 
 </details>

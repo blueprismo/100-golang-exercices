@@ -32,45 +32,46 @@ func sayHello(names ...string) {
 
 Create a variadic function that sums all it's numbers passed as arguments.
 
+<!-- starter:start -->
 ```go
+// Exercise: Variadic functions
+// Create a variadic function sum(numbers ...int) int that sums any number of integers.
+
 package main
 
 import "fmt"
 
-// Complete the function signature
-func sum() int {
-  total := 0
-    // Your code goes here
+func main() {
+	// TODO: Define sum(numbers ...int) int and print sum(2, 3, 4, 5, 6, 7).
+	fmt.Println("TODO")
 }
-
-func main () {
-  // Your code goes here
-  
-}
-
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
-```golang
+<!-- solution:start -->
+```go
+// Exercise: Variadic functions
+// Sum any number of integer arguments using a variadic parameter.
+
 package main
 
 import "fmt"
 
 func sum(numbers ...int) int {
-  total := 0
-  for _,num := range numbers{
-    total += num
-  }
-  fmt.Println(total)
-  return total
+	total := 0
+	for _, num := range numbers {
+		total += num
+	}
+	return total
 }
 
-func main () {
-  // Your code goes here
-  sum(2,3,4,5,6,7)
+func main() {
+	fmt.Println(sum(2, 3, 4, 5, 6, 7))
 }
 ```
+<!-- solution:end -->
 
 </details>

@@ -1,277 +1,264 @@
-# Exercise 98: API Data Retrieval with Parameters
+# Exercise 98: API Data Creation with `POST`
 
-## URL Parameters in Fiber
+## Parsing JSON Bodies in Fiber v3
 
-Route parameters allow dynamic URLs where parts of the path are variables:
-- **Definition**: `/user/:name` defines a parameter named "name"
-- **Access**: `c.Params("name")` retrieves parameter value
-- **Flexible**: Multiple parameters per route supported
+In Fiber v3, bind JSON request bodies with `c.Bind().Body(&user)`:
 
 ```go
-app.Get("/user/:id/posts/:postid", handler)
-// Access: c.Params("id"), c.Params("postid")
-```
-
-## Database Queries with Parameters
-
-Using route parameters in database queries:
-1. Extract parameter from URL
-2. Create database filter using parameter
-3. Execute query with filter
-4. Return results as JSON
-
-## Error Handling Patterns
-
-Proper API error handling:
-- **404 Not Found**: Resource doesn't exist
-- **500 Internal Server Error**: Database/system errors
-- **400 Bad Request**: Invalid parameters
-- **Consistent Format**: Standard error response structure
-
-## JSON Response Structure
-
-Structured API responses provide consistency:
-```go
-type UserResponse struct {
-    Status  int        `json:"status"`
-    Message string     `json:"message"`  
-    Data    *fiber.Map `json:"data"`
+var user User
+if err := c.Bind().Body(&user); err != nil {
+    return c.Status(fiber.StatusBadRequest).JSON(APIResponse{
+        Status:  fiber.StatusBadRequest,
+        Message: "invalid user payload: " + err.Error(),
+    })
 }
 ```
 
-## Case Sensitivity in Databases
+Always return `400 Bad Request` on invalid client input and `201 Created` on successful insertion — never call `log.Fatal` inside an HTTP handler!
 
-MongoDB queries are case-sensitive by default:
-- "John" ≠ "john" 
-- Use exact matching for string fields
-- Consider case-insensitive queries for search features
-- Consistent data input validation important
+Test with `curl`:
+
+```bash
+curl -X POST http://localhost:3000/user \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Kyle","age":23}'
+```
 
 ## Your Task
 
-Look at the main.go file and complete the exercise by:
-1. Extracting name parameter from URL
-2. Creating BSON filter for database query
-3. Executing FindOne operation and decoding result
-4. Implementing proper error handling and responses
+Implement `(*UserAPI).createUser` for `POST /user` using `c.Bind().Body(&user)` and `api.users.InsertOne`.
 
-This exercise demonstrates parameterized API routes and database integration with proper error handling.
-
+<!-- starter:start -->
 ```go
-// REST API - CRUD operations
-// In this exercises, we are going to create an API with the gofiber library.
-// https://github.com/gofiber/fiber
-// You need to go to the root of this repository and run `go get -u github.com/gofiber/fiber/v2`
+// Exercise: API Data Creation with POST (Fiber v3 + MongoDB v2)
+// Implement POST /user to bind a JSON User payload with c.Bind().Body(&user),
+// insert it into MongoDB, and return 201 Created (or 400 Bad Request on invalid input).
+
 package main
 
 import (
 	"context"
+	"errors"
 	"log"
 	"os"
-	"encoding/json"
-	"net/http"
+	"time"
+
+	"github.com/gofiber/fiber/v3"
 	"github.com/joho/godotenv"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
-	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-// IMPORTANT FOR THIS EXERCISE, READ ALL THE FILE BEFORE BEGINNING!!! 
-// Our goal is to create a new endpoint (app.Get(/users/:id)), so when we try to find /users/John we find one, but when we try to find /users/john it doesn't
-// (case sensitivity for this case :) )
-
 type User struct {
-	Age  int    `bson:"age"`
-	Name string `bson:"name"`
+	Name string `json:"name" bson:"name"`
+	Age  int    `json:"age" bson:"age"`
 }
 
-// Create a UserResponse type, it will have 3 elements:
-// 1- Status, integer
-// 2- Message, string
-// 3- Data, a *fiber.Map element containing our actual payload. *fiber.Map is a shortcut for map[string]interface{}, useful for JSON returns.
-type UserResponse struct {
-    Status  int        `json:"status"`
-    Message string     `json:"message"`
-    Data    *fiber.Map `json:"data"`
+type APIResponse struct {
+	Status  int    `json:"status"`
+	Message string `json:"message"`
+	Data    any    `json:"data,omitzero"`
 }
 
-func initDB() *mongo.Database {
-	// MongoDB connection setup
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
-	uri := os.Getenv("MONGODB_URI")
-	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
-	}
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
-	if err != nil {
-		panic(err)
-	}
-	return client.Database("TestCluster")
+type UserAPI struct {
+	users *mongo.Collection
 }
 
-func getUser(c *fiber.Ctx) error {
-	// Connect to the DB
-	collection := initDB().Collection("users")
-
-	// Get user by name, first extract the name from the URI:
-	name :=
-	
-	// And now let's find one user named "John" in the database, let's create a search filter with has the "name" = parameter we set before
-	filter := 
-	// Let's create a user variable of type User to reference it with the FindOne function later
-	var 
-	// Let's use the FindOne() function and reference the return value in the result variable created above!
-	err := 
-	// Catch the error, if the above query was unsuccesful, return a HTTP500 status message with the err.Error() as the data payload, and "error" as message.
-	if err != nil {
-        
-    }
-	
-	/*
-	// DEBUGGING
-	output, err := json.MarshalIndent(user, "", "    ")
-	if err != nil {
-		panic(err)
-	}
-	log.Printf("%s\n", output)
-	*/
-
-	// if everything went alright, return the c.Status(200).JSON(UserResponse{}) with the userresponse status as 200, message as success and the data our user!
-	
-}
-
-func helloWorld(c *fiber.Ctx) error {
+func (api *UserAPI) helloWorld(c fiber.Ctx) error {
 	return c.SendString("Hello, World!")
 }
 
-func setupRoutes(app *fiber.App) {
-	app.Get("/", helloWorld)
-	// We will allocate the /user/:name uri, and we will pass the name as path parameter (/user/john)
-	
+func (api *UserAPI) getUser(c fiber.Ctx) error {
+	filter := bson.D{{Key: "name", Value: c.Params("name")}}
+
+	var user User
+	err := api.users.FindOne(c.Context(), filter).Decode(&user)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return c.Status(fiber.StatusNotFound).JSON(APIResponse{
+			Status:  fiber.StatusNotFound,
+			Message: "user not found",
+		})
+	}
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(APIResponse{
+			Status:  fiber.StatusInternalServerError,
+			Message: err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(APIResponse{
+		Status:  fiber.StatusOK,
+		Message: "success",
+		Data:    user,
+	})
 }
 
-// main 
-func main (){
+func (api *UserAPI) createUser(c fiber.Ctx) error {
+	// TODO: Parse JSON body with c.Bind().Body(&user), insert with api.users.InsertOne,
+	// and respond with fiber.StatusCreated.
+	return c.Status(fiber.StatusNotImplemented).JSON(APIResponse{
+		Status:  fiber.StatusNotImplemented,
+		Message: "TODO: implement createUser",
+	})
+}
+
+func connectDB() (*mongo.Client, *mongo.Collection) {
+	_ = godotenv.Load()
+	uri := os.Getenv("MONGODB_URI")
+	if uri == "" {
+		log.Fatal("MONGODB_URI environment variable is required")
+	}
+
+	client, err := mongo.Connect(options.Client().ApplyURI(uri))
+	if err != nil {
+		log.Fatal(err)
+	}
+	return client, client.Database("TestCluster").Collection("users")
+}
+
+func main() {
+	client, users := connectDB()
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = client.Disconnect(ctx)
+	}()
+
+	api := &UserAPI{users: users}
 	app := fiber.New()
-	// Add the routes to the app we created above (right now we only have 2 routes)
-	setupRoutes(app)
-	// Listen to port 3000
-    app.Listen(":3000")
+	app.Get("/", api.helloWorld)
+	app.Get("/user/:name", api.getUser)
+	app.Post("/user", api.createUser)
+
+	log.Fatal(app.Listen(":3000"))
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// REST API - CRUD operations
-// In this exercises, we are going to create an API with the gofiber library.
-// https://github.com/gofiber/fiber
-// You need to go to the root of this repository and run `go get -u github.com/gofiber/fiber/v2`
+// Exercise: API Data Creation with POST (Fiber v3 + MongoDB v2)
+// Bind JSON request bodies with Fiber v3's c.Bind().Body and insert into MongoDB.
+
 package main
 
 import (
 	"context"
+	"errors"
 	"log"
 	"os"
-	"encoding/json"
-	"net/http"
+	"time"
+
+	"github.com/gofiber/fiber/v3"
 	"github.com/joho/godotenv"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
-	"github.com/gofiber/fiber/v2"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-// IMPORTANT FOR THIS EXERCISE, READ ALL THE FILE BEFORE BEGINNING!!! 
-// Our goal is to create a new endpoint (app.Get(/users/:id)), so when we try to find /users/John we find one, but when we try to find /users/john it doesn't
-// (case sensitivity for this case :) )
-
 type User struct {
-	Age  int    `bson:"age"`
-	Name string `bson:"name"`
+	Name string `json:"name" bson:"name"`
+	Age  int    `json:"age" bson:"age"`
 }
 
-// Create a UserResponse type, it will have 3 elements:
-// 1- Status, integer
-// 2- Message, string
-// 3- Data, a *fiber.Map element containing our actual payload. *fiber.Map is a shortcut for map[string]interface{}, useful for JSON returns.
-type UserResponse struct {
-    Status  int        `json:"status"`
-    Message string     `json:"message"`
-    Data    *fiber.Map `json:"data"`
+type APIResponse struct {
+	Status  int    `json:"status"`
+	Message string `json:"message"`
+	Data    any    `json:"data,omitzero"`
 }
 
-func initDB() *mongo.Database {
-	// MongoDB connection setup
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
-	uri := os.Getenv("MONGODB_URI")
-	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
-	}
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
-	if err != nil {
-		panic(err)
-	}
-	return client.Database("TestCluster")
+type UserAPI struct {
+	users *mongo.Collection
 }
 
-func getUser(c *fiber.Ctx) error {
-	// Connect to the DB
-	collection := initDB().Collection("users")
-
-	// Get user by name, first extract the name from the URI:
-	name := c.Params("name")
-	
-	// And now let's find one user named "John" in the database, let's create a search filter with has the "name" = parameter we set before
-	filter := bson.D{{"name",name}}
-	// Let's create a user variable of type User to reference it with the FindOne function later
-	var user User
-	// Let's use the FindOne() function and reference the return value in the result variable created above!
-	err := collection.FindOne(context.TODO(), filter).Decode(&user)
-	// Catch the error, if the above query was unsuccesful, return a HTTP500 status message with the err.Error() as the data payload, and "error" as message.
-	if err != nil {
-        return c.Status(500).JSON(UserResponse{Status: 500, Message: "error", Data: &fiber.Map{"data": err.Error()}})
-    }
-	
-	/*
-	// DEBUGGING
-	output, err := json.MarshalIndent(user, "", "    ")
-	if err != nil {
-		panic(err)
-	}
-	log.Printf("%s\n", output)
-	*/
-
-	// if everything went alright, return the c.Status(200).JSON(UserResponse{}) with the userresponse status as 200, message as success and the data our user!
-	return c.Status(http.StatusOK).JSON(UserResponse{Status: 200, Message: "success", Data: &fiber.Map{"data": user}})
-}
-
-func helloWorld(c *fiber.Ctx) error {
+func (api *UserAPI) helloWorld(c fiber.Ctx) error {
 	return c.SendString("Hello, World!")
 }
 
-func setupRoutes(app *fiber.App) {
-	app.Get("/", helloWorld)
-	// We will allocate the /user/:name uri, and we will pass the name as queryParam (/user/john)
-	app.Get("/user/:name", getUser)
+func (api *UserAPI) getUser(c fiber.Ctx) error {
+	filter := bson.D{{Key: "name", Value: c.Params("name")}}
+
+	var user User
+	err := api.users.FindOne(c.Context(), filter).Decode(&user)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return c.Status(fiber.StatusNotFound).JSON(APIResponse{
+			Status:  fiber.StatusNotFound,
+			Message: "user not found",
+		})
+	}
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(APIResponse{
+			Status:  fiber.StatusInternalServerError,
+			Message: err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(APIResponse{
+		Status:  fiber.StatusOK,
+		Message: "success",
+		Data:    user,
+	})
 }
 
-// main 
-func main (){
+func (api *UserAPI) createUser(c fiber.Ctx) error {
+	var user User
+	if err := c.Bind().Body(&user); err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(APIResponse{
+			Status:  fiber.StatusBadRequest,
+			Message: "invalid user payload: " + err.Error(),
+		})
+	}
+
+	res, err := api.users.InsertOne(c.Context(), user)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(APIResponse{
+			Status:  fiber.StatusInternalServerError,
+			Message: err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusCreated).JSON(APIResponse{
+		Status:  fiber.StatusCreated,
+		Message: "created",
+		Data:    res,
+	})
+}
+
+func connectDB() (*mongo.Client, *mongo.Collection) {
+	_ = godotenv.Load()
+	uri := os.Getenv("MONGODB_URI")
+	if uri == "" {
+		log.Fatal("MONGODB_URI environment variable is required")
+	}
+
+	client, err := mongo.Connect(options.Client().ApplyURI(uri))
+	if err != nil {
+		log.Fatal(err)
+	}
+	return client, client.Database("TestCluster").Collection("users")
+}
+
+func main() {
+	client, users := connectDB()
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = client.Disconnect(ctx)
+	}()
+
+	api := &UserAPI{users: users}
 	app := fiber.New()
-	// Add the routes to the app we created above (right now we only have 1 route)
-	setupRoutes(app)
-	// Listen to port 3000
-    app.Listen(":3000")
+	app.Get("/", api.helloWorld)
+	app.Get("/user/:name", api.getUser)
+	app.Post("/user", api.createUser)
+
+	log.Fatal(app.Listen(":3000"))
 }
 ```
+<!-- solution:end -->
 
 </details>

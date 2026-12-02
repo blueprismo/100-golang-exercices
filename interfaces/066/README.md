@@ -1,109 +1,82 @@
-# Exercise 66: Type Assertions with Empty Interfaces
+# Exercise 66: Type Assertions with `any`
 
-## The Problem with Empty Interfaces
+## Extracting Concrete Types from `any`
 
-When you store values in `interface{}`, you lose type information. To use the values, you need **type assertions** to convert back to concrete types.
+Values stored inside `map[string]any` have static type `any`. Writing `person["age"] + 1` fails to compile:
 
-## Type Assertion Syntax
-
-```go
-// Basic type assertion
-value := someInterface.(int)
-
-// Safe type assertion with ok check  
-value, ok := someInterface.(int)
-if !ok {
-    fmt.Println("Not an int!")
-}
+```text
+invalid operation: person["age"] + 1 (mismatched types any and untyped int)
 ```
 
-## Why Type Assertions Are Needed
+To use the underlying value as an `int`, extract it with a **type assertion**:
 
 ```go
-var x interface{} = 42
-// x + 1  // ERROR: can't add to interface{}
-y := x.(int)  // Type assertion
-result := y + 1  // OK: now it's an int
+person["age"] = person["age"].(int) + 1
 ```
 
-## Safe vs Unsafe Assertions
-
-**Unsafe** (panics if wrong type):
-```go
-age := person["age"].(int)  // Panic if not int
-```
-
-**Safe** (returns bool):
-```go
-if age, ok := person["age"].(int); ok {
-    fmt.Println("Age:", age + 1)
-} else {
-    fmt.Println("Age is not an integer")
-}
-```
+> **Caution:** Single-value assertions panic if the dynamic type doesn't match. In Exercise 67 we make this completely safe with the comma-ok idiom (and Go 1.27 generic methods!).
 
 ## Your Task
 
-Work with a `human` map containing mixed types. Practice:
-1. Storing different types (string, int) in the map
-2. Using type assertions to retrieve and modify values
-3. Handling the case where you need to increment an age value
+Increment `person["age"]` by 1 using a type assertion and print the updated map.
 
-This demonstrates both the power and complexity of working with empty interfaces.
-
+<!-- starter:start -->
 ```go
-// Interfaces -  Empty interfaces, bear in mind...
+// Exercise: Type assertions with any
+// Values retrieved from map[string]any have static type any, so you cannot write:
+//   person["age"] = person["age"] + 1   // compile error: mismatched types any and untyped int
+// Use a type assertion to extract person["age"] as an int and increment it by 1.
+
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-type human map[string]interface{}
+type human map[string]any
 
-// But there's an important thing to point out when it comes to retrieving and using a value from this map
-// let's say that we want to get the "age" value and increment it by 1.
 func main() {
-	person := make(human)
-	person["name"] = "Alice"
-    person["age"] = 21
-    person["height"] = 167.64
+	person := human{
+		"name":   "Alice",
+		"age":    21,
+		"height": 167.64,
+	}
 
-	// Try to update the person age, the new value will be the existing one plus 1
-	// (When you run the program, see what happens), what's the error it arises?
-	person["age"] = 
-
-    fmt.Printf("%+v", person)
+	// TODO: Assert person["age"] to int and store age + 1 back into person["age"].
+	fmt.Printf("%+v\n", person)
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Interfaces -  Empty interfaces, bear in mind...
+// Exercise: Type assertions with any
+// You cannot perform arithmetic directly on an "any" value; assert it to its concrete type first.
+//
+// Why `person["age"] + 1` fails to compile:
+//   invalid operation: person["age"] + 1 (mismatched types any and untyped int)
+
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-type human map[string]interface{}
+type human map[string]any
 
-// But there's an important thing to point out when it comes to retrieving and using a value from this map
-// let's say that we want to get the "age" value and increment it by 1.
 func main() {
-	person := make(human)
-	person["name"] = "Alice"
-    person["age"] = 21
-    person["height"] = 167.64
+	person := human{
+		"name":   "Alice",
+		"age":    21,
+		"height": 167.64,
+	}
 
-	// Try to update the person age, the new value will be the existing one plus 1
-	// (When you run the program, see what happens), what's the error it arises?
-	person["age"] = person["age"] + 1
+	// Type assertion extracts the underlying int value.
+	// Note: if the key were not an int, this unchecked assertion would panic (see Exercise 67).
+	person["age"] = person["age"].(int) + 1
 
-    fmt.Printf("%+v", person)
+	fmt.Printf("%+v\n", person)
 }
 ```
+<!-- solution:end -->
 
 </details>

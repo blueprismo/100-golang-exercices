@@ -1,70 +1,104 @@
-# Exercise 84: Test Failures
+# Exercise 84: Understanding Test Failures
 
-## Understanding Test Failures
+## `t.Errorf` vs. `t.Fatalf`
 
-Testing isn't just about passing tests - understanding what happens when tests fail is equally important. Failed tests provide valuable feedback about bugs, logic errors, and edge cases in your code.
+Go's `testing.T` provides two main ways to fail a test:
 
-## When Tests Fail
+- `t.Errorf(...)` marks the test as failed **and continues executing** the rest of the test function.
+- `t.Fatalf(...)` marks the test as failed **and stops executing** that test immediately.
 
-A test fails when:
-- The actual result doesn't match the expected result
-- An assertion fails (using t.Error, t.Fail, etc.)
-- A panic occurs during test execution
-- The function behavior differs from expectations
-
-## Analyzing Test Output
-
-When a test fails, Go provides:
-- Which test function failed
-- Line number of the failure
-- Error message you provided
-- Stack trace if applicable
-
-```bash
---- FAIL: TestExample (0.00s)
-    example_test.go:10: Expected "Hello", got "Goodbye"
-FAIL
-```
-
-## Common Failure Scenarios
-
-- **Logic Errors**: Function returns wrong value
-- **Edge Cases**: Boundary conditions not handled
-- **State Issues**: Shared state between tests
-- **Dependency Problems**: External services unavailable
+Using `t.Fatalf` before `t.Log("Test passed!")` ensures the success log never prints when an assertion fails.
 
 ## Your Task
 
-Look at the main.go file and complete the exercise by:
-1. Creating a function that will intentionally cause test failure
-2. Understanding how Go reports test failures
-3. Learning to interpret test failure messages
+1. Remove `t.Skip(...)` from `main_test.go` and run `go test -v` to see a failing test report.
+2. Fix `HelloTest()` in `main.go` so it returns `"Hello, Test"`, then re-run `go test -v` to see it pass.
 
-This exercise teaches you to recognize and understand test failures, which is crucial for debugging and maintaining code quality.
-
-```go
-
-```
-
-<details>
-<summary> Solution: </summary>
+<!-- starter:start -->
+**`main.go`**
 
 ```go
+// Exercise: Understanding Test Failures
+// HelloTest currently returns the wrong greeting.
+// 1. Remove t.Skip in main_test.go and run `go test -v` to observe a test failure.
+// 2. Notice the difference between t.Errorf (records failure and continues) and t.Fatalf (stops immediately).
+// 3. Fix HelloTest so the test passes!
+
 package main
 
 import "fmt"
 
-// Testing!! 
-// Now let's see what happens when a test fails!
-// Exercise: Create a function that returns a string "Hello, Test. THIS WILL FAIL"
 func HelloTest() string {
-  return "Hello, Test. THIS WILL FAIL"
+	return "Hello, Test. THIS WILL FAIL"
 }
 
-// Print the function
 func main() {
-  fmt.Println(HelloTest())
+	fmt.Println(HelloTest())
 }
 ```
+
+**`main_test.go`**
+
+```go
+package main
+
+import "testing"
+
+func TestHello(t *testing.T) {
+	t.Skip("TODO: remove t.Skip, run `go test -v` to see it fail, then fix HelloTest()")
+
+	have := HelloTest()
+	want := "Hello, Test"
+
+	if have != want {
+		t.Fatalf("HelloTest() = %q, want %q", have, want)
+	}
+	t.Log("Test passed!")
+}
+```
+<!-- starter:end -->
+
+<details>
+<summary>Solution:</summary>
+
+<!-- solution:start -->
+**`solution.go`**
+
+```go
+// Exercise: Understanding Test Failures
+// After observing a failing test output, fixing the implementation makes `go test` pass.
+
+package main
+
+import "fmt"
+
+func HelloTest() string {
+	return "Hello, Test"
+}
+
+func main() {
+	fmt.Println(HelloTest())
+}
+```
+
+**`solution_test.go`**
+
+```go
+package main
+
+import "testing"
+
+func TestHello(t *testing.T) {
+	have := HelloTest()
+	want := "Hello, Test"
+
+	// Use t.Fatalf when subsequent lines in the test should not execute on failure.
+	if have != want {
+		t.Fatalf("HelloTest() = %q, want %q", have, want)
+	}
+	t.Log("Test passed!")
+}
+```
+<!-- solution:end -->
 
 </details>

@@ -1,12 +1,11 @@
-// Exercise: User input
-// Get a number from the console and check if it's odd
-// You can create another function or do it everything in the main func :) 
+// Exercise: Recap (User input, functions, and conditionals)
+// Read a number from the console and check whether it is even or odd.
 
 package main
 
 import "fmt"
 
-func main () {
-	// Here goes your code
-	fmt.Printf("...")
+func main() {
+	// TODO: Read an integer from standard input and print whether it is even or odd.
+	fmt.Println("TODO")
 }

@@ -1,13 +1,13 @@
-// Exercise: Run a program that prints "Hello world!"
-// - Use the "fmt" Package
+// Exercise: Run a program that prints "Hello World!"
+// - Use the "fmt" package
 // - Run the program
-// - Make it an executable
+// - Build an executable
 
 package main
 
 import "fmt"
 
-func main () {
-	// Here is your code
-	fmt.Printf("HELLO");
+func main() {
+	// TODO: Print "Hello World!" to standard output.
+	fmt.Println("TODO")
 }

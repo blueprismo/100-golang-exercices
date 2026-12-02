@@ -1,37 +1,40 @@
-// Exercise: Let's talk about ServeMux! And receivers in functions.
+// Exercise: ServeMux with stateful handlers
+// Counter implements http.Handler via ServeHTTP.
+// Because HTTP handlers run concurrently across goroutines, use sync/atomic.Int64
+// so incrementing the counter is race-free.
+// Register a *Counter at "/counter" using mux.Handle.
+
 package main
 
-import "net/http"
-import "log"
-import "fmt"
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"sync/atomic"
+	"time"
+)
 
-// We will have this Counter struct
 type Counter struct {
-  n int
-}
-// Imagine we have this counter.
-// Bear in mind that this first part of the function
-//   (ctr *Counter) is called a receiver, this means that the function caller WILL be a Counter element
-func (ctr *Counter) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-  ctr.n++
-  fmt.Fprintf(w, "counter = %d\n", ctr.n)
+	n atomic.Int64
 }
 
-func main() {  
-  // Create a ServeMux variable called 'mux'
-  // And assign it the value of a new servemux
-  mux := http.NewServeMux()
+func (ctr *Counter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	count := ctr.n.Add(1)
+	fmt.Fprintf(w, "counter = %d\n", count)
+}
 
-  // Register a new Counter element in a variable called 'ctr' (tip: use the new() function!)
+func main() {
+	mux := http.NewServeMux()
 
-  // Now we will use the Handle() function with the mux variable.
-  // The first argument will be the "/counter" pattern
-  // The second argument will be the ctr function, in this case we can see very clearly how the handler acts as middleware. 
-  
+	// TODO: Create ctr := new(Counter) and register it at "/counter" with mux.Handle.
+	_ = new(Counter)
 
-  // Start the server with ListenAndServe() function, and as the second parameter use the "mux" servemux you have created!
-  server := http.ListenAndServe(":8080", mux)
-  if (server != nil){
-    log.Print("Cannot start sever")
-  }
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	log.Println("Listening on http://localhost:8080")
+	log.Fatal(srv.ListenAndServe())
 }

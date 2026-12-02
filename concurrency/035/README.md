@@ -68,62 +68,66 @@ When completed correctly:
 
 You need exactly one line of code that receives from the `done` channel. The receive operation will block until the goroutine sends the completion signal.
 
+<!-- starter:start -->
 ```go
-// Exercise: Channels synchronisation
-
-// We have a goroutine task, learn how the channel synchronisation works and make the program wait for the asynchronous function (make it synchronous ;) )
+// Exercise: Channel synchronization
+// Wait for the task goroutine to finish by receiving from the done channel.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func task(done chan bool) {
-    fmt.Print("running...")
-    time.Sleep(time.Second)
-    fmt.Println("done")
+func task(done chan<- struct{}) {
+	fmt.Print("running...")
+	time.Sleep(time.Second)
+	fmt.Println("done")
 
-    done <- true
+	done <- struct{}{}
 }
 
-func main () {
-  var done chan bool = make(chan bool)
-  go task(done)
+func main() {
+	done := make(chan struct{})
+	go task(done)
 
-  // Your code goes here
-
+	// TODO: Block until task signals completion on done.
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Channels synchronisation
-
-// We have a goroutine task, learn how the channel synchronisation works and make the program wait for the asynchronous function (make it synchronous ;) )
+// Exercise: Channel synchronization
+// Block until a goroutine signals completion via a channel.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func task(done chan bool) {
-    fmt.Print("running...")
-    time.Sleep(time.Second)
-    fmt.Println("done")
+func task(done chan<- struct{}) {
+	fmt.Print("running...")
+	time.Sleep(time.Second)
+	fmt.Println("done")
 
-    done <- true
+	done <- struct{}{}
 }
 
-func main () {
-  var done chan bool = make(chan bool)
-  go task(done)
+func main() {
+	done := make(chan struct{})
+	go task(done)
 
-  // What would happen if we comment out this next line "<- done"?
-  // Your code goes here
-  <- done
+	// Block until task sends its completion signal.
+	<-done
 }
 ```
+<!-- solution:end -->
 
 </details>

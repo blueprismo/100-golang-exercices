@@ -33,34 +33,44 @@ Exercise: Iterate through all the array and add two (+2) to each value
 - Hint: The iterator variable can be used as an index to fetch all the elements of an array!
 - Tip: If you somehow create an infinite loop, hit `Control + C` to send a SIGINT signal to your program, forcing it to terminate the process, and therefore stop looping.
 
+<!-- starter:start -->
 ```go
+// Exercise: For loops
+// Iterate through the array, add 2 to each element, and print the updated values.
+
 package main
 
 import "fmt"
 
-func main () {
-  // initialized array of 10 int values [0..9]
-  var arr = [10]int{0,1,2,3,4,5,6,7,8,9}
-  // Here goes your code
-
+func main() {
+	arr := [10]int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+	// TODO: Loop over arr, add 2 to each element, and print it.
+	_ = arr
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: For loops
+// Iterate through the array, add 2 to each element, and print the updated values.
+
 package main
 
 import "fmt"
 
-func main () {
-  var arr = [10]int{0,1,2,3,4,5,6,7,8,9}
-  for i := 0; i < len(arr); i++ {
-    arr[i] = arr[i] + 2
-  }
-  fmt.Printf("%v", arr)
+func main() {
+	arr := [10]int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+	for i := range len(arr) {
+		arr[i] += 2
+		fmt.Println(arr[i])
+	}
 }
 ```
+<!-- solution:end -->
 
 </details>

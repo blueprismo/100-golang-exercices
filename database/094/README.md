@@ -1,203 +1,149 @@
 # Exercise 94: Bulk Insert Operations
 
-## Bulk Operations
+## Inserting Multiple Documents with `InsertMany`
 
-Bulk operations allow inserting multiple documents in a single database round-trip, providing better performance than individual insertions.
-
-## InsertMany()
-
-`InsertMany()` accepts a slice of documents:
-- More efficient than multiple `InsertOne()` calls
-- Atomic operation (all succeed or all fail)
-- Returns slice of inserted IDs
-- Supports ordered and unordered insertions
+In **MongoDB Go Driver v2**, `InsertMany` accepts a typed slice like `[]User` directly — no need to wrap values in `[]any`:
 
 ```go
-docs := []interface{}{
-    User{Name: "Alice", Age: 30},
-    User{Name: "Bob", Age: 25},
+users := []User{
+    {Name: "Edward", Age: 10},
+    {Name: "Rose", Age: 30},
 }
-result, err := collection.InsertMany(context.TODO(), docs)
+res, err := usersCollection.InsertMany(ctx, users)
 ```
-
-## Interface{} Usage
-
-MongoDB operations often use `interface{}` for flexibility:
-- Accepts any document type
-- Allows mixed document structures
-- Requires type assertion for specific operations
-- Common pattern in database operations
-
-## Bulk Operation Benefits
-
-- **Performance**: Fewer network round-trips
-- **Atomicity**: All operations succeed or fail together
-- **Efficiency**: Reduced connection overhead
-- **Throughput**: Higher data ingestion rates
-
-## Ordered vs Unordered
-
-- **Ordered**: Stops on first error, maintains insertion order
-- **Unordered**: Continues on errors, may reorder for performance
-
-```go
-opts := options.InsertMany().SetOrdered(false)
-result, err := collection.InsertMany(ctx, docs, opts)
-```
-
-## Use Cases
-
-- **Data Migration**: Moving large datasets
-- **Batch Processing**: Processing multiple records
-- **Import Operations**: Loading external data
-- **Seeding**: Populating test or initial data
 
 ## Your Task
 
-Look at the main.go file and complete the exercise by:
-1. Creating a slice of user documents with interface{} type
-2. Including a user named "Rose" as specified
-3. Using InsertMany() for bulk insertion
-4. Understanding bulk operation results
+1. Build a `[]User` slice of 5 users (including `"Rose"`).
+2. Insert them in one round-trip with `InsertMany`.
+3. Query `"Rose"` back using `FindOne`.
 
-This exercise teaches efficient bulk data insertion patterns in MongoDB.
-
+<!-- starter:start -->
 ```go
-// Bulk insert
-// In this exercises, we are going to learn about BSON, a binary serialization format (like JSON) which is used to marshall and unmarshall data ad make remote calls in mongoDB
-// First, we need to import the `go.mongodb.org/mongo-driver/bson` library.
+// Exercise: Bulk Insert Operations
+// Insert at least 5 users in a single call using InsertMany (including one named "Rose"),
+// then query for "Rose" with FindOne.
+
 package main
 
 import (
 	"context"
 	"log"
 	"os"
+	"time"
+
 	"github.com/joho/godotenv"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-type User struct{
-	Name string
-	Age  int
+type User struct {
+	Name string `bson:"name"`
+	Age  int    `bson:"age"`
 }
 
-func main (){
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
+func main() {
+	_ = godotenv.Load()
+
 	uri := os.Getenv("MONGODB_URI")
 	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
-	}
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
-	if err != nil {
-		panic(err)
-	}
-	defer func() {
-		if err := client.Disconnect(context.TODO()); err != nil {
-			panic(err)
-		}
-	}()
-	usersCollection := client.Database("TestCluster").Collection("users")
-	log.Println(usersCollection.Name())
-	
-	// Let's add a bunch of users with the InsertMany() method
-	// Create a userList of minimum 5 users, and one of them must be called "Rose"
-	userList := []interface{}{
-		
-	}
-	res, err := 
-	if err != nil {
-		panic(err)
-	}
-	// And now let's find one user named "Rose" in the database, let's create a search filter with has the "name" = "Rose"
-	filter := bson.D{{"name","Rose"}}
-	// Let's create a return variable of type bson.D
-	var result bson.D 
-	// Let's use the FindOne() method and reference the return value in the result variable created above
-	err = usersCollection.FindOne(context.TODO(), filter).Decode(&result)
-	if err != nil {
-		panic(err)
+		log.Fatal("MONGODB_URI environment variable is required")
 	}
 
-	log.Printf("inserted documents with IDs %v\n", res.InsertedIDs)
-	
+	client, err := mongo.Connect(options.Client().ApplyURI(uri))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = client.Disconnect(ctx)
+	}()
+
+	usersCollection := client.Database("TestCluster").Collection("users")
+
+	// TODO: Build a []User slice of 5 users, call InsertMany, and FindOne for "Rose".
+	_, _ = usersCollection, bson.D{}
+	log.Println("TODO: bulk insert users")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Bulk insert
-// In this exercises, we are going to learn about BSON, a binary serialization format (like JSON) which is used to marshall and unmarshall data ad make remote calls in mongoDB
-// First, we need to import the `go.mongodb.org/mongo-driver/bson` library.
+// Exercise: Bulk Insert Operations
+// Insert multiple documents at once with InsertMany (mongo-driver/v2 accepts typed slices directly!).
+
 package main
 
 import (
 	"context"
 	"log"
 	"os"
+	"time"
+
 	"github.com/joho/godotenv"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-type User struct{
-	Name string
-	Age  int
+type User struct {
+	Name string `bson:"name"`
+	Age  int    `bson:"age"`
 }
 
-func main (){
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
+func main() {
+	_ = godotenv.Load()
+
 	uri := os.Getenv("MONGODB_URI")
 	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
+		log.Fatal("MONGODB_URI environment variable is required")
 	}
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
+
+	client, err := mongo.Connect(options.Client().ApplyURI(uri))
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	defer func() {
-		if err := client.Disconnect(context.TODO()); err != nil {
-			panic(err)
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := client.Disconnect(ctx); err != nil {
+			log.Printf("disconnect error: %v", err)
 		}
 	}()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	usersCollection := client.Database("TestCluster").Collection("users")
-	log.Println(usersCollection.Name())
-	
-	// Let's add a bunch of users with the InsertMany() method
-	// Create a userList of minimum 5 users, and one of them must be called "Rose"
-	userList := []interface{}{
-		User{ Name : "Edward", Age: 10},
-		User{ Name : "Elise", Age: 20},
-		User{ Name : "Caroline", Age: 25},
-		User{ Name : "Rose", Age: 30},
-		User{ Name : "Staicy", Age: 50},
+
+	users := []User{
+		{Name: "Edward", Age: 10},
+		{Name: "Elise", Age: 20},
+		{Name: "Caroline", Age: 25},
+		{Name: "Rose", Age: 30},
+		{Name: "Stacy", Age: 50},
 	}
-	res, err := usersCollection.InsertMany(context.TODO(), userList)
+
+	res, err := usersCollection.InsertMany(ctx, users)
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
-	// And now let's find one user named "John" in the database, let's create a search filter with has the "name" = "John"
-	filter := bson.D{{"name","Rose"}}
-	// Let's create a return variable of type bson.D
-	var result bson.D 
-	// Let's use the FindOne() method and reference the return value in the result variable created above
-	err = usersCollection.FindOne(context.TODO(), filter).Decode(&result)
-	if err != nil {
-		panic(err)
+	log.Printf("Inserted %d documents: %v\n", len(res.InsertedIDs), res.InsertedIDs)
+
+	var found User
+	filter := bson.D{{Key: "name", Value: "Rose"}}
+	if err := usersCollection.FindOne(ctx, filter).Decode(&found); err != nil {
+		log.Fatal(err)
 	}
-	log.Printf("inserted documents with IDs %v\n", res.InsertedIDs)
-	
+	log.Printf("Found Rose: %+v\n", found)
 }
 ```
+<!-- solution:end -->
 
 </details>

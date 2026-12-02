@@ -1,14 +1,13 @@
+// Exercise: Accessing bytes in a string by index
+
 package main
 
 import "fmt"
 
 func main() {
-	// Creating new variable called helloWorld
-	var helloWorld string
-	helloWorld = "Hello World!"
-	// Print the first letter
+	helloWorld := "Hello World!"
+	// Prints the ASCII byte value (72 for 'H').
 	fmt.Println(helloWorld[0])
+	// Prints the character representation ('H').
+	fmt.Printf("%c\n", helloWorld[0])
 }
-
-// To run the program:
-// - go run solution.go

@@ -1,15 +1,14 @@
-// Exercise: Arrays
-// Create an array of 10 "int8" values, in it's initialization, fill those values from 0 to 9
+// Exercise: Arrays II
+// Create an array of 5 strings and initialize its first 2 elements with names.
 
 package main
 
 import "fmt"
 
-func main () {
-	var arr = [5]string{"thomas","phillip"}
+func main() {
+	arr := [5]string{"Thomas", "Phillip"}
 
-	// Print the array
-	for i := 0; i < len(arr); i++ {
-        fmt.Println(arr[i])
-    }
+	for i, name := range arr {
+		fmt.Printf("[%d] %q\n", i, name)
+	}
 }

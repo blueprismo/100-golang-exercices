@@ -14,42 +14,53 @@ For simplicity, we are not going to check if the input is a number or not, we ar
 - The function will print to the standard output if the number is even or odd.
 - That function will return a `bool` value.
 
+<!-- starter:start -->
 ```go
+// Exercise: Recap (User input, functions, and conditionals)
+// Read a number from the console and check whether it is even or odd.
+
 package main
 
 import "fmt"
 
-func main () {
-  // Here goes your code
-  fmt.Printf("...")
+func main() {
+	// TODO: Read an integer from standard input and print whether it is even or odd.
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: Recap (User input, functions, and conditionals)
+// Read a number from the console and check whether it is even or odd.
+
 package main
 
 import "fmt"
 
-func main () {
-  var number int32
-  fmt.Println("Enter a number: ")
-  fmt.Scanln(&number)
+func main() {
+	var number int
+	fmt.Print("Enter a number: ")
+	if _, err := fmt.Scanln(&number); err != nil {
+		fmt.Println("Invalid number:", err)
+		return
+	}
 
-  isEven(number)
+	if isEven(number) {
+		fmt.Println("It is even")
+	} else {
+		fmt.Println("It is odd")
+	}
 }
 
-func isEven(number int32) bool {
-  if (number % 2 == 0) {
-    fmt.Println("is even")
-    return true
-  }  else { 
-    fmt.Println("is odd")
-    return false
-  }
+func isEven(number int) bool {
+	return number%2 == 0
 }
 ```
+<!-- solution:end -->
 
 </details>

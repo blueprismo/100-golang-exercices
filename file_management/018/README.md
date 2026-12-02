@@ -1,82 +1,66 @@
-# Exercise: Write to a file
+# Exercise 18: Write to a File
 
-In this exercise, we will create and write into a file, thanks to the [os.Create()](https://pkg.go.dev/os#Create) function.
+## Writing Files with `os.WriteFile`
+
+For straightforward writes, `os.WriteFile(name, data, perm)` creates or truncates the file, writes all bytes, and closes it automatically:
 
 ```go
-// os.Create function signature
-func Create(name string) (*File, error)
+if err := os.WriteFile("countries.txt", []byte("Germany\nFrance\n"), 0o644); err != nil {
+    log.Fatal(err)
+}
 ```
 
-It will return the pointer to a `File` type. Then we can use the [os.WriteString()](https://pkg.go.dev/os#File.WriteString) function, to write a string into the file we have just created above.
+Use `os.Create` (with `defer file.Close()`) when streaming large amounts of data incrementally.
 
+## Your Task
+
+Write a list of 5 countries (one per line) to `countries.txt` and check for errors.
+
+<!-- starter:start -->
 ```go
-// os.WriteString function signature
-func (f *File) WriteString(s string) (n int, err error)
-```
+// Exercise: Write a list of 5 countries to a file
+// Tip: use os.WriteFile or os.Create from the "os" package.
 
-## Methods
+package main
 
-A method is a function with a special receiver argument.
-
-In this function signature above we see the `(f *File)` part between the `func` word and the function name. 
-
-This means that that function `WriteString` can only be called in variables of type `*File`. The receiver of the function is `f` in the function signature above.
-
-Another example:
-
-```go
-type Vertex struct {
-	X, Y float64
-}
-
-func (v Vertex) Abs() float64 {
-  // the receiver of the Abs() function will be a Vertex.
-	return math.Sqrt(v.X*v.X + v.Y*v.Y)
-}
+import (
+	"fmt"
+	"log"
+	"os"
+)
 
 func main() {
-	v := Vertex{3, 4}
-	fmt.Println(v.Abs())
+	// TODO: Write 5 country names (one per line) to "countries.txt".
+	_ = log.Fatal
+	_ = os.WriteFile
+	fmt.Println("TODO")
 }
 ```
-
-In this case, we can call `Abs()` into the `Vertex` "v".
-
-Exercise: Write a list of 5 countries to a file
-Tip: "\n" can be used as a newline in a string.
-
-```go
-package main
-
-import "os"
-
-
-func main () {
-  // Here goes your code
-
-}
-```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: Write a list of 5 countries to a file
+// Tip: use os.WriteFile for simple writes, or os.Create for streaming writes.
+
 package main
 
-import "os"
+import (
+	"log"
+	"os"
+)
 
-func main () {
-  // Here goes your code
-  file, err := os.Create("countries.txt")
+func main() {
+	content := "Germany\nFrance\nUSA\nSpain\nUK\n"
 
-  if err != nil {
-    return
-  }
-
-  defer file.Close()
-
-  file.WriteString("Germany\nFrance\nUSA\nSpain\nUK\n")
+	if err := os.WriteFile("countries.txt", []byte(content), 0o644); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
+<!-- solution:end -->
 
 </details>

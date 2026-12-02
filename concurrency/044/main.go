@@ -1,23 +1,29 @@
-// Exercise: Channels - Range (unbuffered)
-
-// In this exercise we will use the range keyword to iterate over a UNbuffered (sync) channel.
-// Create a unbuffered channel (type int)
-// Create a goroutine that:
-// Has an infinite loop -> prints the current second and waits for a second
-// Use the range iterator in the main function to see each second
+// Exercise: Multiple Goroutines (Concurrency Recap)
+// Create two functions:
+// - numbers(): prints 0..9, waiting 200ms between each number.
+// - letters(): prints 'a'..'j', waiting 200ms between each letter.
+// Run both concurrently using sync.WaitGroup.Go (Go 1.25+) and wait for both to finish.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"sync"
+	"time"
+)
 
-func second(c chan int){
-	
+func numbers() {
+	// TODO: Print 0..9 with a 200ms pause between iterations.
+	_ = time.Millisecond
 }
 
-func main () {
-	var c chan int = make(chan int)
-	go second(c)
-	
-	
+func letters() {
+	// TODO: Print 'a'..'j' with a 200ms pause between iterations.
+}
+
+func main() {
+	var wg sync.WaitGroup
+	// TODO: Launch numbers and letters concurrently with wg.Go and call wg.Wait().
+	_, _, _ = &wg, numbers, letters
+	fmt.Println("TODO")
 }

@@ -1,19 +1,18 @@
-// Exercise: Random
-// Generate a random number from te range [-50, +50]
+// Exercise: Random numbers in a custom range (math/rand/v2)
+// Generate a random integer in the inclusive range [-50, +50].
+
 package main
 
 import (
-    "fmt"
-    "math/rand"
-    "time"
+	"fmt"
+	"math/rand/v2"
 )
 
-func random(min int, max int) int {
-    return rand.Intn(max-min) + min
+func randomInRange(minVal, maxVal int) int {
+	return rand.IntN(maxVal-minVal+1) + minVal
 }
 
 func main() {
-    rand.Seed(time.Now().UnixNano())
-    randomNum := random(-50, +51)
-    fmt.Printf("Random number: %d\n", randomNum)
+	randomNum := randomInRange(-50, 50)
+	fmt.Printf("Random number: %d\n", randomNum)
 }

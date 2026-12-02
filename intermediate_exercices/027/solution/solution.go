@@ -1,15 +1,12 @@
-// Exercise: SLICES
-
-// Create a slice (substring) from a string that contains at least 4 words
+// Exercise: Slices II
+// From the slice below, create a new slice containing only the middle 3 elements (1, 2, 3).
 
 package main
 
 import "fmt"
 
 func main() {
-	var slice = []int32{0, 1, 2, 3, 4}
-	// Your code goes here
-	// remember the slice index begins at number 0!
-	new_slice := slice[1:3]
-	fmt.Printf("substring:%v, type: %T", new_slice, new_slice)
+	numbers := []int32{0, 1, 2, 3, 4}
+	middle := numbers[1:4]
+	fmt.Printf("middle: %v, type: %T\n", middle, middle)
 }

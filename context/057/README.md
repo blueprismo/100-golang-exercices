@@ -53,76 +53,72 @@ fmt.Println(child.Value("user"))  // "Bob" (shadows Alice)
 - Original contexts remain unchanged (immutable)
 - Each `WithValue` call creates a new context
 
+<!-- starter:start -->
 ```go
-// Contexts - Chaining contexts
+// Exercise: Contexts - Chaining contexts
+// Create a doAnother(ctx context.Context) function that prints ctx.Value(nameKey).
+// Inside doSomething, derive anotherCtx := context.WithValue(ctx, nameKey, "Mary")
+// and pass it to doAnother.
+
 package main
 
 import (
-	"context" 
+	"context"
 	"fmt"
 )
 
-// Create another function called doAnother, as a context as it's only argument. Like the last exercise, it will print the same key as the doSomething function
+type ctxKey string
 
+const nameKey ctxKey = "name"
 
-// Modify the doSomething function
+// TODO: Define doAnother(ctx context.Context) and print ctx.Value(nameKey).
+
 func doSomething(ctx context.Context) {
-	// Here, print the ctx.Value() call with the key variable you added in the main function
-	fmt.Println("doSomething: Name's value is", ctx.Value("Name"))
-	// Create a varibale anotherCtx and use the context.WithValue(a,b,c) function to pass in the father context as A (ctx), the same key name as b, and a different value as c
-
-	// call the doAnother function with the anotherCtx as it's only argument.
-	// See it's behaviour: Have the values chainged? Are context mutable?
-
+	fmt.Println("doSomething: name is", ctx.Value(nameKey))
+	// TODO: Derive anotherCtx with nameKey="Mary" and pass it to doAnother.
 }
 
 func main() {
-	ctx := context.Background()
-
-	ctx = context.WithValue(ctx,"Name","John")
-
+	ctx := context.WithValue(context.Background(), nameKey, "John")
 	doSomething(ctx)
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Contexts - Chaining contexts
+// Exercise: Contexts - Chaining contexts
+// Child contexts can override keys for downstream callers without affecting parent contexts.
+
 package main
 
 import (
-	"context" 
+	"context"
 	"fmt"
 )
 
-// Create another function called doAnother, as a context as it's only argument. Like the last exercise, it will print the same key as the doSomething function
+type ctxKey string
+
+const nameKey ctxKey = "name"
+
 func doAnother(ctx context.Context) {
-	// Here, print the ctx.Value() call with the key variable you added in the main function
-	fmt.Println("doSomething: Name's value is", ctx.Value("Name"))
+	fmt.Println("doAnother: name is", ctx.Value(nameKey))
 }
 
-// Modify the doSomething function
 func doSomething(ctx context.Context) {
-	// Here, print the ctx.Value() call with the key variable you added in the main function
-	fmt.Println("doSomething: Name's value is", ctx.Value("Name"))
-	// Create a varibale anotherCtx and use the context.WithValue(a,b,c) function to pass in the father context as A (ctx), the same key name as b, and a different value as c
-	anotherCtx := context.WithValue(ctx,"Name","Mary")
-	// call the doAnother function with the anotherCtx as it's only argument.
-	// See it's behaviour: Have the values chainged? Are context mutable?
+	fmt.Println("doSomething: name is", ctx.Value(nameKey))
+	anotherCtx := context.WithValue(ctx, nameKey, "Mary")
 	doAnother(anotherCtx)
 }
 
 func main() {
-	ctx := context.Background()
-
-	// here we will assign to ctx the context.WithValue() method, the first argument will be the context, the second your key
-	// (this key will be referenced as the "ctx.Value(key)" in the function doSomething above, and the third the value of your key (for example key = Name, value = John)
-	ctx = context.WithValue(ctx,"Name","John")
-	// call the function with the empty context created before as it's only argument
+	ctx := context.WithValue(context.Background(), nameKey, "John")
 	doSomething(ctx)
 }
 ```
+<!-- solution:end -->
 
 </details>

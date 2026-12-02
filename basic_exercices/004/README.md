@@ -15,35 +15,39 @@ Exercise: Concatenate two string variables and print it's result
 - One variable should be called "helloWorld" and the other "itsMeMario"
 - There should be a space between them
 
+<!-- starter:start -->
 ```go
+// Exercise: Concatenate two string variables and print the result.
+// One variable should be called "helloWorld" and the other "itsMeMario".
+// There should be a space between them.
+
 package main
 
+import "fmt"
+
 func main() {
-  // Here goes your code
-  var helloWorld, itsMeMario string
-  // ...
+	var helloWorld, itsMeMario string
+	// TODO: Assign values to helloWorld and itsMeMario, then concatenate and print them.
+	fmt.Println(helloWorld, itsMeMario)
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
 package main
 
 import "fmt"
 
 func main() {
-  // Creating new variable called helloWorld
-  var helloWorld, itsMeMario string
-  helloWorld = "Hello World!"
-  itsMeMario = "It's a me, Mario"
-  // Print the variable
-  fmt.Println(helloWorld + " " + itsMeMario)
+	helloWorld := "Hello World!"
+	itsMeMario := "It's a me, Mario"
+	fmt.Println(helloWorld + " " + itsMeMario)
 }
-
-// To run the program:
-// - go run solution.go
 ```
+<!-- solution:end -->
 
 </details>

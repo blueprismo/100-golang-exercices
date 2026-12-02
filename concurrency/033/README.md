@@ -57,64 +57,69 @@ When completed, you should see `f2` printing a message that includes the message
 - The arrow `<-` shows the direction of data flow
 - Channel operations will block until both sides are ready
 
-```go
-// It's important to get this concept, document yourself first! :)
-// There are two concurrent routines (f1 and f2)
-// Send a message "Hello from f1" from f1 function
-// Receive the message from f1 into the f2 function, and print "I am f2 and ..." + the message from f1
-// This should be done with a channel
-
-package main
-
-import "fmt"
-import "time"
-
-func f1 (c chan string){
-
-}
-
-func f2 (c chan string){
-
-}
-func main () {
-
-  // this sleep is in order to not exit the program sooner than the routine lifetime :)
-  time.Sleep(1 * time.Second)
-}
-```
-
-<details>
-<summary> Solution: </summary>
-
+<!-- starter:start -->
 ```go
 // Exercise: Channels
-
-// It's important to get this concept, document yourself first! :)
-// There are two concurrent routines (f1 and f2)
-// Send a message "Hello from f1" from f1 function
+// Send "Hello from f1" from f1 into channel c, and receive and print it in f2.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func f1 (c chan string){
-  c <- "Hello from f1"
+func f1(c chan string) {
+	// TODO: Send "Hello from f1" into c.
+	_ = c
 }
 
-func f2 (c chan string){
-  msg := <- c
-  fmt.Println("I am f2 and...", msg)
+func f2(c chan string) {
+	// TODO: Receive from c and print "I am f2 and..." followed by the message.
+	_ = c
+	fmt.Println("TODO")
 }
-func main () {
-  // Your code goes here
-  var c chan string = make(chan string)
-  go f1(c)
-  go f2(c)
 
-  // this sleep is in order to not exit the program sooner than the routine lifetime :)
-  time.Sleep(1 * time.Second)
+func main() {
+	// TODO: Create an unbuffered chan string and run f1 and f2 as goroutines.
+	time.Sleep(1 * time.Second)
 }
 ```
+<!-- starter:end -->
+
+<details>
+<summary>Solution:</summary>
+
+<!-- solution:start -->
+```go
+// Exercise: Channels
+// Communicate between two goroutines using an unbuffered channel.
+
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+func f1(c chan<- string) {
+	c <- "Hello from f1"
+}
+
+func f2(c <-chan string) {
+	msg := <-c
+	fmt.Println("I am f2 and...", msg)
+}
+
+func main() {
+	c := make(chan string)
+
+	var wg sync.WaitGroup
+	wg.Go(func() { f1(c) })
+	wg.Go(func() { f2(c) })
+	wg.Wait()
+}
+```
+<!-- solution:end -->
 
 </details>

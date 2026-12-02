@@ -43,48 +43,55 @@ Work with a buffered channel that will be closed. Learn how:
 2. What happens when you read from a closed, empty channel
 3. The behavior difference between open and closed channels
 
+<!-- starter:start -->
 ```go
-// Exercise: Channels - Closing
-
-// Create a string channel "c" (make it a buffered channel)
-// Add 2 different strings directly into that channel.
-// Close the channel with the close() statement and read a quote from the channel, Can you read it?
+// Exercise: Closing channels
+// Create a buffered string channel with capacity 2, send 2 strings,
+// read one value, close the channel, and observe reading remaining values
+// (and what happens when reading past the end using the comma-ok idiom).
 
 package main
 
 import "fmt"
 
-
-func main () {
-	
+func main() {
+	// TODO: Create a buffered channel, send 2 values, close it, and read using val, ok := <-c.
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Channels - Closing
-
-// Create a string channel "c" (make it a buffered channel)
-// Add 2 different strings directly into that channel.
-// Close the channel with the close() statement and read a quote from the channel, Can you read it?
+// Exercise: Closing channels
+// Closing a buffered channel still allows receivers to drain already-buffered values.
 
 package main
 
 import "fmt"
 
-
-func main () {
-	var c chan string = make(chan string,2)
+func main() {
+	c := make(chan string, 2)
 
 	c <- "Hello"
-	c <- "how are you?"
+	c <- "How are you?"
 
-	fmt.Println( <- c)
+	fmt.Println(<-c)
 	close(c)
-	fmt.Println( <- c)
+
+	// Remaining buffered values can still be read after close().
+	if msg, ok := <-c; ok {
+		fmt.Println(msg)
+	}
+
+	// Subsequent reads immediately return the zero value and ok == false.
+	msg, ok := <-c
+	fmt.Printf("after drain: msg=%q, ok=%t\n", msg, ok)
 }
 ```
+<!-- solution:end -->
 
 </details>

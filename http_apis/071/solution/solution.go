@@ -1,33 +1,41 @@
-// Exercise: Socket implementation (client side)
-
-// We will use the net library, and create a really basic client
-// Please read the docs before anything!
-// https://pkg.go.dev/net
+// Exercise: TCP Client with the net package
+// Connect to the TCP server from Exercise 70 on localhost:8000 and exchange messages.
 
 package main
 
-import "net"
-import "fmt"
-import "bufio"
-import "os"
+import (
+	"bufio"
+	"fmt"
+	"log"
+	"net"
+	"os"
+)
 
 func main() {
+	conn, err := net.Dial("tcp", "localhost:8000")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer conn.Close()
 
-  // connect to server (use the Dial function!)
-  conn, _ := net.Dial("tcp", "localhost:8000")
+	stdin := bufio.NewReader(os.Stdin)
+	server := bufio.NewReader(conn)
 
-  // Infinite loop again 
-  for { 
-    // what to send?
-    reader := bufio.NewReader(os.Stdin)
-    fmt.Print("Text to send: ")
-    text, _ := reader.ReadString('\n')
+	for {
+		fmt.Print("Text to send: ")
+		text, err := stdin.ReadString('\n')
+		if err != nil {
+			log.Fatal(err)
+		}
 
-    // send to server (use Fprintf for this!) 
-    fmt.Fprintf(conn, text + "\n")
+		if _, err := fmt.Fprint(conn, text); err != nil {
+			log.Fatal(err)
+		}
 
-    // wait for reply from server (must accept the connection)
-    message, _ := bufio.NewReader(conn).ReadString('\n')
-    fmt.Print("Message from server: "+message)
-  }
+		reply, err := server.ReadString('\n')
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Print("Message from server: ", reply)
+	}
 }

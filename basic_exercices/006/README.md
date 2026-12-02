@@ -54,46 +54,43 @@ For example, to access the second position in the array, you would do so with `n
 
 Exercise: Create an array of 10 "int8" values, and fill those values from 0 to 9
 
+<!-- starter:start -->
 ```go
+// Exercise: Arrays
+// Create an array of 10 int8 values and fill it with the numbers 0 through 9.
+
 package main
 
 import "fmt"
 
-func main () {
-  // Here goes your code
-  fmt.Printf("...")
+func main() {
+	// TODO: Declare a [10]int8 array, populate it with 0..9, and print each value.
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: Arrays
+// Create an array of 10 int8 values and fill it with the numbers 0 through 9.
+
 package main
 
 import "fmt"
 
-func main () {
-  // common initialization when the values are deterministic
-  var init_arr = [10]int{0,1,2,3,4,5,6,7,8,9}
+func main() {
+	var arr [10]int8
 
-  /*
-  Simple but unefficient solution
-  arr[0] = 0
-  arr[1] = 1
-  arr[2] = 2
-  arr[3] = 3
-  arr[4] = 4
-  arr[5] = 5
-  arr[6] = 6
-  arr[7] = 7
-  arr[8] = 8
-  arr[9] = 9
-  */
-
-  // this would also work!
-  //var init_arr = [10]int{1:9}
+	for i := range len(arr) {
+		arr[i] = int8(i)
+		fmt.Println(arr[i])
+	}
 }
 ```
+<!-- solution:end -->
 
 </details>

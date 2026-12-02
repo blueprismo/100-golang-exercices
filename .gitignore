@@ -1,3 +1,15 @@
-go.mod
-go.sum
-**.env**
+# Environment files
+.env
+*.env
+
+# Binaries and build outputs
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# OS / Editor
+.DS_Store

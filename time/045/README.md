@@ -1,112 +1,75 @@
 # Exercise 45: Tickers
 
-## Understanding Tickers
+## Periodic Events with `time.NewTicker`
 
-A **ticker** is a mechanism that repeatedly sends events at regular intervals. Think of it like a metronome - it "ticks" at a steady pace.
-
-## time.Tick() Function
-
-Go provides `time.Tick(duration)` which returns a channel that delivers "tick" events at regular intervals:
-
-```go
-ticker := time.Tick(time.Second)  // Ticks every second
-```
-
-## Using Tickers with Range
-
-You can use `range` to receive from a ticker channel:
-
-```go
-for tick := range time.Tick(time.Second) {
-    fmt.Println("Tick at:", tick)
-}
-```
-
-## Important Notes about time.Tick()
-
-- **Returns a channel**: The channel receives time values at each tick
-- **Cannot be stopped**: `time.Tick()` runs forever and cannot be stopped
-- **Memory considerations**: For long-running programs, consider `time.NewTicker()` instead, which can be stopped
-
-## Alternative: time.NewTicker()
-
-For production code, `time.NewTicker()` is often better because it can be stopped:
+A `time.Ticker` delivers timestamps on its channel `ticker.C` at regular intervals. Always prefer `time.NewTicker` with `defer ticker.Stop()` over `time.Tick` so you have explicit lifecycle control:
 
 ```go
 ticker := time.NewTicker(time.Second)
-defer ticker.Stop()  // Important: stop the ticker to free resources
-
-for tick := range ticker.C {
-    fmt.Println("Tick at:", tick)
-}
+defer ticker.Stop()
 ```
 
-## Common Use Cases
-
-- **Periodic tasks**: Running maintenance operations
-- **Status updates**: Refreshing displays or sending heartbeats
-- **Timeouts**: Implementing regular checks
-- **Animation**: Updating visual elements at regular intervals
+> **Go 1.23–1.27 Note:** Timer and ticker channels are always synchronous (unbuffered) and are garbage-collected promptly once no longer referenced (`asynctimerchan` was permanently removed in Go 1.27).
 
 ## Your Task
 
-Create a goroutine that uses `time.Tick()` to print "Tick" every second. The main function should let it run for 5 seconds before the program exits.
+1. Create a 1-second ticker with `time.NewTicker(time.Second)` and `defer ticker.Stop()`.
+2. Use `select` with `ticker.C` and `time.After(5 * time.Second)` to print each tick for 5 seconds, then exit cleanly.
 
-## Expected Behavior
-
-You should see "Tick" printed approximately every second for 5 seconds total.
-
+<!-- starter:start -->
 ```go
 // Exercise: Tickers
-
-// Create a goroutine with a infinite loop
-// The condition for that infinite loop will be a range that goes over the "time.Tick(time.Second * 1)", in other words: a simple ticker
-// And at every Tick, we will print "Tick"
-// In the main function, call the go routine :)
+// Create a ticker with time.NewTicker(time.Second) (and defer ticker.Stop()).
+// Print "Tick" on each tick for 5 seconds, then exit cleanly.
 
 package main
 
-import "fmt"
-import "time"
-
-func task() {
-    
-}
+import (
+	"fmt"
+	"time"
+)
 
 func main() {
-    
-
-
-    time.Sleep(time.Second * 5) 
+	// TODO: Create a time.NewTicker(time.Second), defer ticker.Stop(), and print "Tick" for 5 seconds.
+	_ = time.Second
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
 // Exercise: Tickers
-
-// Create a goroutine with a infinite loop
-// The condition for that infinite loop will be a range that goes over the "time.Tick(time.Second * 1)"
-// And at every Tick, we will print "Tick"
-// In the main function, call the go routine :)
+// Use time.NewTicker with defer ticker.Stop() and a done channel for clean shutdown.
+// Note (Go 1.23+/1.27): Ticker channels are synchronous (unbuffered) and garbage-collected when unreferenced.
 
 package main
 
-import "fmt"
-import "time"
-
-func task() {
-    for range time.Tick(time.Second *1){
-        fmt.Println("Tick ")
-    }
-}
+import (
+	"fmt"
+	"time"
+)
 
 func main() {
-    go task()
-    time.Sleep(time.Second * 5)
+	ticker := time.NewTicker(time.Second)
+	defer ticker.Stop()
+
+	done := time.After(5 * time.Second)
+
+	for {
+		select {
+		case <-done:
+			fmt.Println("Done!")
+			return
+		case t := <-ticker.C:
+			fmt.Println("Tick at", t.Format(time.TimeOnly))
+		}
+	}
 }
 ```
+<!-- solution:end -->
 
 </details>

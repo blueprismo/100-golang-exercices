@@ -48,47 +48,40 @@ This is perfect for producer-consumer patterns where you generate all data first
 
 Use the `range` keyword to iterate over a buffered channel containing integers. Remember that the channel must be closed before you can range over it.
 
+<!-- starter:start -->
 ```go
-// Exercise: Channels - Range
-
-// In this exercise we will use the range keyword to iterate over a buffered (async) channel.
-// Create a buffered channel (type int) of a dimension of 5
-// Put 5 numbers into the channel
-// use the 'range' keyword to iterate over the channel elements and print them
-
-// TIP: but buffered channels need to be closed before iterating over them!!! 
+// Exercise: Range over a buffered channel
+// Create a buffered int channel of capacity 5, send 5 numbers, close the channel,
+// and iterate over all values with range.
+// Remember: ranging over a channel blocks until the channel is closed!
 
 package main
 
 import "fmt"
 
-
-func main () {
-	var c chan int = make(chan int,5)
-
+func main() {
+	c := make(chan int, 5)
+	// TODO: Send 5 integers into c, close(c), and print each element with for element := range c.
+	_ = c
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Channels - Range
-
-// In this exercise we will use the range keyword to iterate over a buffered (async) channel.
-// Create a buffered channel (type int) of a dimension of 5
-// Put 5 numbers into the channel
-// use the 'range' keyword to iterate over the channel elements and print them
-
-// TIP: but buffered channels need to be closed before iterating over them!!! 
+// Exercise: Range over a buffered channel
+// Buffered channels must be closed so that a range loop terminates instead of deadlocking.
 
 package main
 
 import "fmt"
 
-
-func main () {
-	var c chan int = make(chan int,5)
+func main() {
+	c := make(chan int, 5)
 
 	c <- 3
 	c <- 6
@@ -96,11 +89,12 @@ func main () {
 	c <- 22
 	c <- 1
 	close(c)
-	
+
 	for element := range c {
 		fmt.Println(element)
 	}
 }
 ```
+<!-- solution:end -->
 
 </details>

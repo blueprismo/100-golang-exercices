@@ -45,33 +45,43 @@ Exercise: Run a program that prints "Hello World!"
 - Run the program
 - Make it an executable
 
+<!-- starter:start -->
 ```go
+// Exercise: Run a program that prints "Hello World!"
+// - Use the "fmt" package
+// - Run the program
+// - Build an executable
+
 package main
 
 import "fmt"
 
-func main () {
-  // Here goes your code
+func main() {
+	// TODO: Print "Hello World!" to standard output.
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
 package main
 
 import "fmt"
 
-func main () {
-  fmt.Println("Hello World!")
+func main() {
+	fmt.Println("Hello World!")
 }
 
 // To run the program:
-// - go run solution.go
-
-// To build an executable file
-// - go build solution.go
+//   go run solution.go
+//
+// To build an executable file:
+//   go build solution.go
 ```
+<!-- solution:end -->
 
 </details>

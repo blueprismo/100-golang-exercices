@@ -70,75 +70,74 @@ The exercise provides:
 
 You should be able to access and print information about both Rick and Cactus from the unmarshaled slice.
 
+<!-- starter:start -->
 ```go
-// Exercise: JSON!!
-
-// Create a struct "Human", with 2 string attributes: Name and Description
-
-// Keep the Human struct, now in the json object there are going to be 2 humans
-// create a "humans" array of type Human and print it's values.
+// Exercise: JSON arrays and slices
+// Decode a JSON array of humans into a []Human slice and print each entry.
 
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json"
+	"fmt"
+	"log"
 )
 
 type Human struct {
-  Name string
-  Description string
+	Name        string `json:"name"`
+	Description string `json:"description"`
 }
 
 func main() {
-  humansJson := `[{"name": "Rick",
-                 "description": "has a grandson called Morty"},
-                {"name": "Cactus",
-                 "description": "is one of the powerpuff girls' name"}]`
+	humansJSON := `[
+		{"name": "Rick", "description": "has a grandson called Morty"},
+		{"name": "Buttercup", "description": "is one of the Powerpuff Girls"}
+	]`
 
-  
-
-  
+	// TODO: Unmarshal humansJSON into a []Human slice and iterate over it with range.
+	_, _, _ = humansJSON, json.Unmarshal, log.Fatal
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: JSON!!
-
-// Create a struct "Human", with 2 string attributes: Name and Description
-
-// Keep the Human struct, now in the json object there are going to be 2 humans
-// create a "humans" array of type Human and print it's values.
-
-
+// Exercise: JSON arrays and slices
+// Decode a JSON array into a Go slice of structs.
 
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json"
+	"fmt"
+	"log"
 )
 
 type Human struct {
-  Name string
-  Description string
+	Name        string `json:"name"`
+	Description string `json:"description"`
 }
 
 func main() {
-  humansJson := `[{"name": "Rick",
-                 "description": "has a grandson called Morty"},
-                {"name": "Cactus",
-                 "description": "is one of the powerpuff girls' name"}]`
+	humansJSON := `[
+		{"name": "Rick", "description": "has a grandson called Morty"},
+		{"name": "Buttercup", "description": "is one of the Powerpuff Girls"}
+	]`
 
-  var humans []Human
-  json.Unmarshal([]byte(humansJson),&humans)
+	var humans []Human
+	if err := json.Unmarshal([]byte(humansJSON), &humans); err != nil {
+		log.Fatal(err)
+	}
 
-  fmt.Println(humans[0].Name + " is old and " + humans[0].Description)
-  fmt.Println(humans[1].Name + " is young and  " + humans[1].Description)
+	for _, h := range humans {
+		fmt.Printf("%s: %s\n", h.Name, h.Description)
+	}
 }
 ```
+<!-- solution:end -->
 
 </details>

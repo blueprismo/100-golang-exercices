@@ -1,24 +1,21 @@
-// Exercise: JSON!! - Marshal (encode)
-
-// We will create a json object.
-// First, create a struct called 'user' which contains 2 attributes of type string called 'Username' and 'Password'
-// Then, create an array of 3 users 'John', 'Anna' and 'Mike' with any random password
-// Use the json.Marshal() function to encode the go array into a JSON object.
+// Exercise: JSON marshaling (encoding)
+// Create a User struct with Username and Password string fields,
+// build a slice of 3 users, and marshal them to JSON using json.Marshal.
 
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json/v2"
+	"fmt"
+	"log"
 )
 
-type user struct {
-  
+type User struct {
+	// TODO: Add Username and Password fields with json struct tags.
 }
 
 func main() {
-  
-
-  // print encoded json data
-  fmt.Println(string(out))
+	// TODO: Create a []User slice with 3 users, marshal it with json.Marshal, and print the JSON string.
+	_, _ = json.Marshal, log.Fatal
+	fmt.Println("TODO")
 }

@@ -1,24 +1,19 @@
-// Exercise: Learn FORMAT STRING!! Print some verbs with their corresponding letter
-// Format string / verbs are followed by a '%' character.
-// Example: fmt.Printf("Hello, my name is %s", name) // will substitute %s for the content in the variable name called "name"
-
-// Tip: You can head into the documentation for reference: https://pkg.go.dev/fmt#hdr-Printing
+// Exercise: Format verbs
+// Print the variables below using fmt.Printf with the appropriate format verbs.
+// Example: fmt.Printf("Hello, my name is %s\n", name)
+// Reference: https://pkg.go.dev/fmt#hdr-Printing
 
 package main
 
 import "fmt"
 
-func main () {
-	var name string
-	var age	int64
-	var legal bool
-	var weight float32
+func main() {
+	name := "Anna"
+	age := int64(20)
+	legal := true
+	weight := float32(70.12)
 
-	name = "Anna"
-	age  = 20
-	legal = false
-	weight = 70.12
-
-	// Here goes your code
-	fmt.Printf("...")
+	// TODO: Print name (%s), age (%d), legal (%t), and weight (%.2f) with fmt.Printf.
+	_, _, _, _ = name, age, legal, weight
+	fmt.Println("TODO")
 }

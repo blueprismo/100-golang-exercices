@@ -1,20 +1,17 @@
-// Exercise: Functions
-
-// Create a recursive function that returns the sequence of fibonacci up until the nth number
-
+// Exercise: Recursion
+// Return the nth Fibonacci number using recursion.
 
 package main
 
 import "fmt"
 
-func fibonacci(x int) int{
-	if (x <= 1) {
-		return x
+func fibonacci(n int) int {
+	if n <= 1 {
+		return n
 	}
-	return fibonacci(x-1) + fibonacci(x-2)
+	return fibonacci(n-1) + fibonacci(n-2)
 }
 
-func main () {
-	// Your code goes here
+func main() {
 	fmt.Println(fibonacci(9))
 }

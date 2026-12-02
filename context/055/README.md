@@ -53,55 +53,56 @@ This exercise builds on the previous one:
 
 The functionality is identical to the previous exercise, but the intent is clearer - you're establishing a root context for your operation.
 
+<!-- starter:start -->
 ```go
-// Contexts - Background
+// Exercise: Contexts - Background
+// Use context.Background() as the root context at the top level of your program.
+
 package main
 
 import (
-	"context" 
+	"context"
 	"fmt"
 )
 
-// Create a function called doSomething with an argument ctx of type context.Context (this is an interface)
 func doSomething(ctx context.Context) {
+	_ = ctx
 	fmt.Println("Doing something!")
 }
 
 func main() {
-	// create a variable called ctx, this variable will have a context.Background(), this is used for developers
-	// to let know that it's initializing a context
-	
-
-	// call the function with the empty context created before as it's only argument
-	doSomething(ctx)
+	// TODO: Initialize ctx := context.Background() and pass it to doSomething(ctx).
+	_ = doSomething
+	_ = context.Background
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Contexts - Background
+// Exercise: Contexts - Background
+// Use context.Background() as the root context in main, init, and tests.
+
 package main
 
 import (
-	"context" // import the "context" package
+	"context"
 	"fmt"
 )
 
-// Create a function called doSomething with an argument ctx of type context.Context (this is an interface)
 func doSomething(ctx context.Context) {
+	_ = ctx
 	fmt.Println("Doing something!")
 }
 
 func main() {
-	// create a variable called ctx, this variable will have a context.Background(), this is used for developers
-	// to let know that it's initializing a context
 	ctx := context.Background()
-
-	// call the function with the empty context created before as it's only argument
 	doSomething(ctx)
 }
 ```
+<!-- solution:end -->
 
 </details>

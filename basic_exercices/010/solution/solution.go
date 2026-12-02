@@ -1,18 +1,17 @@
-// Exercise: while loop
-// There is no "while" keyword in GOlang!
-// With a for loop, print the numbers from 30 to 50
-
+// Exercise: While-style for loop
+// Go has no "while" keyword — use a condition-only for loop instead.
+// Print the numbers from 30 to 50 (inclusive).
 
 package main
 
 import "fmt"
 
-func main () {
-	init := 30
+func main() {
+	current := 30
 	end := 50
-	
-	for (init <= end) {
-		fmt.Println(init)
-		init++
+
+	for current <= end {
+		fmt.Println(current)
+		current++
 	}
 }

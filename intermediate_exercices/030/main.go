@@ -1,15 +1,11 @@
-// Exercise: Functions
-
-// Create a variadic function that sums many numbers passed as arguments
-// Variadic functions can be called with any number of arguments.
-
+// Exercise: Variadic functions
+// Create a variadic function sum(numbers ...int) int that sums any number of integers.
 
 package main
 
 import "fmt"
 
-
-func main () {
-	// Your code goes here
-	
+func main() {
+	// TODO: Define sum(numbers ...int) int and print sum(2, 3, 4, 5, 6, 7).
+	fmt.Println("TODO")
 }

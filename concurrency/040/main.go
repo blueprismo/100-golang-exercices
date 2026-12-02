@@ -1,30 +1,25 @@
 // Exercise: Channels and timeouts
-
-// Create a go routine that uses time.Sleep for 10 seconds, and then add the string "10 seconds passed" into the channel (of type string)
-// in the main program, inside the select block, have 2 cases:
-// 1- The message from the channel
-// 2- A timeout with the "time.After(3 * time.Second)" statement. After timeout happens, print "Timeout!!!!"
-
+// Launch a goroutine that waits 10 seconds before sending "10 seconds passed" into c.
+// In main, select between receiving from c and a 3-second timeout via time.After.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func timeout(c chan string){
-	for {
-		
-	}
+func slowTask(c chan<- string) {
+	// TODO: Loop, sleep 10 seconds, and send "10 seconds passed" into c.
+	_ = c
+	_ = time.Second
 }
 
-func main () {
-	var c1 chan string = make(chan string)
+func main() {
+	c := make(chan string)
+	go slowTask(c)
 
-	go timeout(c1)
-	for {
-		select {
-		
-		}
-	}
-	fmt.Println("Goroutines finished.") // You shouldn't see this message as the goroutines run forever!
+	// TODO: Select between <-c and <-time.After(3 * time.Second).
+	_ = c
+	fmt.Println("TODO")
 }

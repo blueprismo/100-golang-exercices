@@ -53,63 +53,64 @@ Create a simple HTTP server that:
 
 This is the foundation of web development in Go!
 
+<!-- starter:start -->
 ```go
-// Exercise: Set up a simple HTTP Server
-
-// We will use the net/http library
-// https://pkg.go.dev/net/http
-
-// There are multiple ways of creating a http server in GO
-// In this task, we are going to crete a http in your preferred way, so run free with the documentation :)
-// I will provide the simplest solution, the only requirement for this exercise is that the server must 
-// reply with a "Hello web World" response.
+// Exercise: Basic HTTP Server
+// Start an HTTP server on :8080 that responds with "Hello web World!" on "/".
+// Docs: https://pkg.go.dev/net/http
 
 package main
 
-import "net/http"
-import "io"
-import "log"
+import (
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+)
 
 func main() {
-   
+	// TODO: Register a handler for "/" and start an HTTP server on ":8080".
+	_, _, _ = http.HandleFunc, io.WriteString, log.Fatal
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Set up a simple HTTP Server
-
-// We will use the net/http library
-// https://pkg.go.dev/net/http
-
-// There are multiple ways of creating a http server in GO
-// In this task, we are going to crete a http in your preferred way, so run free with the documentation :)
-// I will provide the simplest solution, the only requirement for this exercise is that the server must 
-// reply with a "Hello web World" response.
+// Exercise: Basic HTTP Server
+// Serve "Hello web World!" using net/http with an explicit ServeMux and ReadHeaderTimeout.
 
 package main
 
-import "net/http"
-import "io"
-import "log"
+import (
+	"io"
+	"log"
+	"net/http"
+	"time"
+)
+
+func helloHandler(w http.ResponseWriter, r *http.Request) {
+	_, _ = io.WriteString(w, "Hello web World!\n")
+}
 
 func main() {
-   // Set routing rules
-   http.HandleFunc("/", WebFunc)
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", helloHandler)
 
-   //Use the default DefaultServeMux.
-   err := http.ListenAndServe(":8080", nil)
-   if err != nil {
-           log.Fatal(err)
-   }
-}
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
 
-func WebFunc(w http.ResponseWriter, r *http.Request) {
-   io.WriteString(w, "Hello web World!")
+	log.Println("Listening on http://localhost:8080")
+	log.Fatal(srv.ListenAndServe())
 }
-  
 ```
+<!-- solution:end -->
 
 </details>

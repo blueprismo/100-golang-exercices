@@ -1,28 +1,25 @@
-// Exercise: JSON!! - Unknown beforehand data
-
-// Now the JSON will be unstructured (we won't know the values beforehand)
-// When data is unstructured, we will create a map of strings to empty interfaces.
-// Create a map of string to an empty interface called "result"
-// Unmarshall (decode) the json into the result
-// Get the "birds" object into a variable called "birds" and print it's values
+// Exercise: Unstructured JSON with map[string]any
+// When the JSON schema is unknown beforehand, unmarshal into map[string]any.
+// Decode birdJSON into result, safely type-assert the "birds" map, and print its entries.
 
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json/v2"
+	"fmt"
+	"log"
 )
 
-
-
 func main() {
-  birdJson := `{
-                "birds": {
-                  "pigeon":"likes to perch on rocks",
-                  "eagle":"bird of prey"
-                },
-                "animals": "none"
-              }`
+	birdJSON := `{
+		"birds": {
+			"pigeon": "likes to perch on rocks",
+			"eagle": "bird of prey"
+		},
+		"animals": "none"
+	}`
 
-  
+	// TODO: Unmarshal birdJSON into map[string]any, assert result["birds"].(map[string]any), and print each bird.
+	_, _, _ = birdJSON, json.Unmarshal, log.Fatal
+	fmt.Println("TODO")
 }

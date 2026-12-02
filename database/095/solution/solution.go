@@ -1,71 +1,72 @@
-// Aggregations
-// In this exercises, we are going to learn about BSON, a binary serialization format (like JSON) which is used to marshall and unmarshall data ad make remote calls in mongoDB
-// First, we need to import the `go.mongodb.org/mongo-driver/bson` library.
+// Exercise: MongoDB Aggregation Pipeline
+// Group users by name to calculate average age and occurrence count.
+
 package main
 
 import (
 	"context"
 	"log"
 	"os"
+	"time"
 
 	"github.com/joho/godotenv"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-type User struct {
-	Name string
-	Age  int
+type NameStats struct {
+	Name       string  `bson:"_id"`
+	AverageAge float64 `bson:"average_age"`
+	Count      int     `bson:"count"`
 }
 
 func main() {
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
+	_ = godotenv.Load()
+
 	uri := os.Getenv("MONGODB_URI")
 	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
+		log.Fatal("MONGODB_URI environment variable is required")
 	}
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
+
+	client, err := mongo.Connect(options.Client().ApplyURI(uri))
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	defer func() {
-		if err := client.Disconnect(context.TODO()); err != nil {
-			panic(err)
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := client.Disconnect(ctx); err != nil {
+			log.Printf("disconnect error: %v", err)
 		}
 	}()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
 	usersCollection := client.Database("TestCluster").Collection("users")
-	log.Println(usersCollection.Name())
 
-	// We are going to create a group stage, this will have the result for the average age for each named user!.
-	// Create a variable named groupStage
-	// we will assign it a bson.D object with the following information:
-	groupStage := bson.D{
-		{"$group", bson.D{
-			{"_id", "$name"},
-			{"average_price", bson.D{{"$avg", "$age"}}},
-			{"numTimes", bson.D{{"$sum", 1}}},
-		}},
-	}
+	groupStage := bson.D{{
+		Key: "$group",
+		Value: bson.D{
+			{Key: "_id", Value: "$name"},
+			{Key: "average_age", Value: bson.D{{Key: "$avg", Value: "$age"}}},
+			{Key: "count", Value: bson.D{{Key: "$sum", Value: 1}}},
+		},
+	}}
 
-	// use the Aggregate() function with the second argument as mongo.Pipeline{groupStage}:
-	cursor, err := usersCollection.Aggregate(context.TODO(), mongo.Pipeline{groupStage})
+	cursor, err := usersCollection.Aggregate(ctx, mongo.Pipeline{groupStage})
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
+	}
+	defer cursor.Close(ctx)
+
+	var results []NameStats
+	if err := cursor.All(ctx, &results); err != nil {
+		log.Fatal(err)
 	}
 
-	// display the results
-	var results []bson.M
-	if err = cursor.All(context.TODO(), &results); err != nil {
-		panic(err)
+	for _, stat := range results {
+		log.Printf("Name: %s | Average age: %.1f | Count: %d\n", stat.Name, stat.AverageAge, stat.Count)
 	}
-
-	for _, result := range results {
-		log.Printf("Average age of users named like %v user options: %v \n", result["_id"], result["average_price"])
-		log.Printf("Number of %v tea options: %v \n\n", result["_id"], result["numTimes"])
-	}
-
 }

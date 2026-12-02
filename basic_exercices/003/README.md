@@ -26,34 +26,33 @@ Exercise: Create a program that puts the `Hello World!` string inside a string v
 
 Tip: String values are always wrapped in double-quotes `"hello, I am a string!"`
 
+<!-- starter:start -->
 ```go
+// Exercise: Store the string "Hello World!" in a string variable called "helloWorld" and print it.
+
 package main
 
-import "fmt"
-
-func main () {
-  // Here goes your code
+func main() {
+	// TODO: Declare helloWorld, assign "Hello World!", and print it using fmt.Println.
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
 package main
 
 import "fmt"
 
 func main() {
-  // Creating new variable called helloWorld
-  var helloWorld string
-  helloWorld = "Hello World!"
-  // Print the variable
-  fmt.Println(helloWorld)
+	// Declare and initialize a string variable using short variable declaration.
+	helloWorld := "Hello World!"
+	fmt.Println(helloWorld)
 }
-
-// To run the program:
-// - go run solution.go
 ```
+<!-- solution:end -->
 
 </details>

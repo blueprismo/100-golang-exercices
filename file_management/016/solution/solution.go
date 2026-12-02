@@ -1,16 +1,24 @@
 // Exercise: Check if a file exists
-// Tip: use the "os" package
+// Tip: use os.Stat and errors.Is(err, os.ErrNotExist).
 
 package main
 
-import "fmt"
-import "os"
+import (
+	"errors"
+	"fmt"
+	"os"
+)
 
-func main () {
-	// Here goes your code
-	if _, err := os.Stat("file-exists.go"); err == nil {
-		fmt.Printf("File exists\n");  
-	  } else {
-		fmt.Printf("File does not exist\n");  
-	  }
+func main() {
+	filename := "file-exists.go"
+
+	_, err := os.Stat(filename)
+	switch {
+	case err == nil:
+		fmt.Printf("File %q exists\n", filename)
+	case errors.Is(err, os.ErrNotExist):
+		fmt.Printf("File %q does not exist\n", filename)
+	default:
+		fmt.Printf("Could not check file %q: %v\n", filename, err)
+	}
 }

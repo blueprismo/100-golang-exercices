@@ -1,27 +1,25 @@
 // Exercise: Channels
-
-// It's important to get this concept, document yourself first! :) 
-// There are two concurrent routines (f1 and f2)
-// Send a message "Hello from f1" from f1 function
-// Receive the message from f1 into the f2 function, and print "I am f2 and ..." + the message from f1
-// This should be done with a channel
+// Send "Hello from f1" from f1 into channel c, and receive and print it in f2.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func f1 (c chan string){
-	
+func f1(c chan string) {
+	// TODO: Send "Hello from f1" into c.
+	_ = c
 }
 
-func f2 (c chan string){
-	
+func f2(c chan string) {
+	// TODO: Receive from c and print "I am f2 and..." followed by the message.
+	_ = c
+	fmt.Println("TODO")
 }
-func main () {
-	
-	
 
-	// this sleep is in order to not exit the program sooner than the routine lifetime :)
+func main() {
+	// TODO: Create an unbuffered chan string and run f1 and f2 as goroutines.
 	time.Sleep(1 * time.Second)
 }

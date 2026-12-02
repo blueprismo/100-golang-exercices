@@ -54,73 +54,68 @@ jsonData, _ := json.Marshal(people)
 
 This demonstrates how to convert Go data to JSON format for APIs, file storage, or data transmission.
 
+<!-- starter:start -->
 ```go
-// Exercise: JSON!! - Marshal (encode)
-
-// We will create a json object.
-// First, create a struct called 'user' which contains 2 attributes of type string called 'Username' and 'Password'
-// Then, create an array of 3 users 'John', 'Anna' and 'Mike' with any random password
-// Use the json.Marshal() function to encode the go array into a JSON object.
+// Exercise: JSON marshaling (encoding)
+// Create a User struct with Username and Password string fields,
+// build a slice of 3 users, and marshal them to JSON using json.Marshal.
 
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json/v2"
+	"fmt"
+	"log"
 )
 
-type user struct {
-  
+type User struct {
+	// TODO: Add Username and Password fields with json struct tags.
 }
 
 func main() {
-  
-
-  // print encoded json data
-  fmt.Println(string(out))
+	// TODO: Create a []User slice with 3 users, marshal it with json.Marshal, and print the JSON string.
+	_, _ = json.Marshal, log.Fatal
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: JSON!! - Marshal (encode)
-
-// We will create a json object.
-// First, create a struct called 'user' which contains 2 attributes of type string called 'Username' and 'Password'
-// Then, create an array of 3 users 'John', 'Anna' and 'Mike' with any random password
-// Use the json.Marshal() function to encode the go array into a JSON object.
+// Exercise: JSON marshaling (encoding)
+// Encode a Go slice of structs into JSON using Go 1.27's encoding/json/v2 package.
 
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json/v2"
+	"fmt"
+	"log"
 )
 
-type user struct {
-  Username string
-  Password string
+type User struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
 }
 
 func main() {
-  users := []user{
-    {"John","123456"},
-    {"Anna","42"},
-    {"Mike","33"},
-  }
+	users := []User{
+		{Username: "John", Password: "123456"},
+		{Username: "Anna", Password: "42"},
+		{Username: "Mike", Password: "33"},
+	}
 
-  // use marshal func to convert to json
-  out, err := json.Marshal(users)
-  if err != nil {
-      fmt.Println(err)
-      return
-  }
+	out, err := json.Marshal(users)
+	if err != nil {
+		log.Fatal(err)
+	}
 
-  // print encoded json data
-  fmt.Println(string(out))
+	fmt.Println(string(out))
 }
 ```
+<!-- solution:end -->
 
 </details>

@@ -1,21 +1,20 @@
-// Exercise: STRUCT
-// Create a Hotel structure with:
-// numRooms int32
-// streetName string
-// hasPool bool
-
-// Then assign a value to each of those attributes
+// Exercise: Structs
+// Create a Hotel struct with:
+// - numRooms int32
+// - streetName string
+// - hasPool bool
+// Then initialize a Hotel value and print its fields.
 
 package main
 
 import "fmt"
 
 type Hotel struct {
-	// Your code goes here
-
+	// TODO: Add numRooms, streetName, and hasPool fields.
 }
 
-func main () {
+func main() {
 	var myHotel Hotel
-	// Your code goes here
+	// TODO: Populate myHotel fields and print them.
+	fmt.Printf("%+v\n", myHotel)
 }

@@ -3,12 +3,7 @@ package main
 import "fmt"
 
 func main() {
-	// Creating new variable called helloWorld
-	var helloWorld string
-	helloWorld = "Hello World!"
-	// Print the variable
+	// Declare and initialize a string variable using short variable declaration.
+	helloWorld := "Hello World!"
 	fmt.Println(helloWorld)
 }
-
-// To run the program:
-// - go run solution.go

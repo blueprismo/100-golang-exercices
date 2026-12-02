@@ -1,52 +1,56 @@
-# Exercise: SLICES II
+# Exercise 27: Slices II
 
-Slices are arrays that are dynamically-sized, meaning they have no fixed size!
-Like arrays, they store multiple values of the same type in a single variable.
+## Slicing Ranges (`slice[start:end]`)
 
+Go slice expressions `slice[start:end]` are **half-open**:
+
+- `start` is **inclusive** (0-based index).
+- `end` is **exclusive**.
+- The resulting length is `end - start`.
+
+For `numbers := []int32{0, 1, 2, 3, 4}`, the middle 3 elements (`1, 2, 3`) sit at indices `1`, `2`, and `3`, so the expression is `numbers[1:4]`.
+
+## Your Task
+
+Extract the middle 3 elements from `numbers` using slice syntax and print the new slice along with its type (`%T`).
+
+<!-- starter:start -->
 ```go
-// ARRAY
-// Example of an array containing 5 integer numbers.
-var array = [5]int32{0,1,2,3,4}
-array = append(array, 3) // Compile-time error: first argument to append must be a slice
+// Exercise: Slices II
+// From the slice below, create a new slice containing only the middle 3 elements (1, 2, 3).
+// Hint: use slice[start:end] syntax (start is inclusive, end is exclusive).
 
-// SLICE
-// Example of a slice containing 5 integer numbers
-var slice = []int32{0,1,2,3,4}
-slice = append(slice, 3) // ✅ OK
-```
-
-In the snippet above we can see that the difference in the declaration between array and slice is the absence of the size.
-
-Exercise: From the slice `myslice`, create a new slice containing only the middle 3 elements.
-Hint: use slice[start:end] syntax
-
-```go
-package main
-
-import "fmt"
-
-func main () {
-  var slice = []int32{0,1,2,3,4}
-  // Your code goes here
-
-}
-```
-
-<details>
-<summary> Solution: </summary>
-
-```go
 package main
 
 import "fmt"
 
 func main() {
-  var slice = []int32{0, 1, 2, 3, 4}
-  // Your code goes here
-  // remember the slice index begins at number 0!
-  new_slice := slice[1:3]
-  fmt.Printf("substring:%v, type: %T", new_slice, new_slice)
+	numbers := []int32{0, 1, 2, 3, 4}
+	// TODO: Slice the middle 3 elements and print the slice and its type.
+	_ = numbers
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
+
+<details>
+<summary>Solution:</summary>
+
+<!-- solution:start -->
+```go
+// Exercise: Slices II
+// From the slice below, create a new slice containing only the middle 3 elements (1, 2, 3).
+
+package main
+
+import "fmt"
+
+func main() {
+	numbers := []int32{0, 1, 2, 3, 4}
+	middle := numbers[1:4]
+	fmt.Printf("middle: %v, type: %T\n", middle, middle)
+}
+```
+<!-- solution:end -->
 
 </details>

@@ -1,25 +1,24 @@
-// Exercise: Channels synchronisation
-
-// We have a goroutine task, learn how the channel synchronisation works and make the program wait for the asynchronous function (make it synchronous ;) )
-// This exercise is easy, you just have to add one single line
+// Exercise: Channel synchronization
+// Wait for the task goroutine to finish by receiving from the done channel.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func task(done chan bool) {
-    fmt.Print("running...")
-    time.Sleep(time.Second)
-    fmt.Println("done")
+func task(done chan<- struct{}) {
+	fmt.Print("running...")
+	time.Sleep(time.Second)
+	fmt.Println("done")
 
-    done <- true
+	done <- struct{}{}
 }
 
-func main () {
-	var done chan bool = make(chan bool)	
+func main() {
+	done := make(chan struct{})
 	go task(done)
 
-	// Your code goes here
-	
+	// TODO: Block until task signals completion on done.
 }

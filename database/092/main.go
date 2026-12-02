@@ -1,57 +1,46 @@
-// In this exercises, we are going to learn about BSON, a binary serialization format (like JSON) which is used to marshall and unmarshall data ad make remote calls in mongoDB
-// First, we need to import the `go.mongodb.org/mongo-driver/bson` library.
+// Exercise: BSON and Document Insertion
+// Define a User struct with bson struct tags (Name, Age) and insert a document
+// into the "users" collection using InsertOne.
+
 package main
 
 import (
 	"context"
 	"log"
 	"os"
+	"time"
+
 	"github.com/joho/godotenv"
-//	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-// Here we are going to create a defined data structure called "User"
-// It will have two values:
-// - Name, a string
-// - Age, a integer
 type User struct {
-	
+	Name string `bson:"name"`
+	Age  int    `bson:"age"`
 }
 
-// main func
-func main (){
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
+func main() {
+	_ = godotenv.Load()
+
 	uri := os.Getenv("MONGODB_URI")
 	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
+		log.Fatal("MONGODB_URI environment variable is required")
 	}
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
+
+	client, err := mongo.Connect(options.Client().ApplyURI(uri))
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
-	log.Println("You got connected!")
 	defer func() {
-		if err := client.Disconnect(context.TODO()); err != nil {
-			panic(err)
-		}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = client.Disconnect(ctx)
 	}()
+
 	usersCollection := client.Database("TestCluster").Collection("users")
-	log.Println(usersCollection.Name())
 
-	//Here, we are going to create a User.
-	name :=  
-	age  := 
-	created_user := 
-	// Now we will use the InsertOne() function to add the created_user into the users collection.
-	_, err = 
-
-	if err != nil {
-		panic(err)
-	}
-	
+	// TODO: Create a User{Name: "John", Age: 24} and insert it with usersCollection.InsertOne.
+	_ = usersCollection
+	log.Println("TODO: insert a user document")
 }

@@ -27,43 +27,50 @@ Exercise:
 
 Create a recursive function that returns the sequence of fibonacci up until the nth number
 
+<!-- starter:start -->
 ```go
+// Exercise: Recursion
+// Implement a recursive function fibonacci(n int) int returning the nth Fibonacci number.
+
 package main
 
 import "fmt"
 
-// Complete the function signature
-func fibonacci() int {
-  // Your code goes here
-
+func fibonacci(n int) int {
+	// TODO: Implement the base cases (n <= 1) and recursive step.
+	_ = n
+	return 0
 }
 
-func main () {
-  // Your code goes here
-  
+func main() {
+	fmt.Println(fibonacci(9))
 }
-
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
-```golang
+<!-- solution:start -->
+```go
+// Exercise: Recursion
+// Return the nth Fibonacci number using recursion.
+
 package main
 
 import "fmt"
 
-func fibonacci(x int) int{
-  if (x <= 1) { // base case
-    return x
-  }
-  return fibonacci(x-1) + fibonacci(x-2) // recursive function
+func fibonacci(n int) int {
+	if n <= 1 {
+		return n
+	}
+	return fibonacci(n-1) + fibonacci(n-2)
 }
 
-func main () {
-  // Your code goes here
-  fmt.Println(fibonacci(9))
+func main() {
+	fmt.Println(fibonacci(9))
 }
 ```
+<!-- solution:end -->
 
 </details>

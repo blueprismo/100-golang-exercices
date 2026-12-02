@@ -1,101 +1,63 @@
-# Exercise 65: Empty Interface
+# Exercise 65: Empty Interface (`any`)
 
-## What is interface{}?
+## What Is `any`?
 
-The empty interface `interface{}` specifies zero methods, which means any type satisfies it. It's Go's way of representing "any type" - similar to `Object` in Java or `any` in TypeScript.
-
-## Why Empty Interface?
-
-Since every type implements zero methods, every type implements the empty interface:
+The empty interface (`interface{}`) specifies zero methods, so **every** Go type satisfies it. Since Go 1.18, Go provides the predeclared alias **`any`** (`type any = interface{}`), which is now the idiomatic spelling in modern Go code:
 
 ```go
-var anything interface{}
-anything = 42         // int
-anything = "hello"    // string  
-anything = []int{1,2} // slice
-anything = true       // bool
+type human map[string]any
 ```
-
-## Common Use Cases
-
-- **Generic data structures**: When you need to store different types
-- **JSON unmarshaling**: Unknown data structures
-- **Function parameters**: Accept any type
-- **Reflection**: Runtime type inspection
-
-## Type Safety Warning
-
-Empty interfaces sacrifice type safety for flexibility. Use them sparingly and prefer concrete types when possible.
 
 ## Your Task
 
-Create a `human` type that uses `map[string]interface{}` to store various data types:
-- Keys are strings (field names)
-- Values can be any type (name, age, etc.)
+1. Define `type human map[string]any`.
+2. Create a `person` map with `"name"` (`string`), `"age"` (`int`), and `"height"` (`float64`).
+3. Print the map using `fmt.Printf("%+v\n", person)`.
 
-This demonstrates how empty interfaces enable flexible data structures at the cost of type safety.
-
+<!-- starter:start -->
 ```go
-// Interfaces -  Empty interfaces
+// Exercise: Empty interfaces (any)
+// "any" is Go's built-in alias for interface{} — every type satisfies it.
+// Define type human map[string]any, store name ("Alice"), age (21), and height (167.64),
+// and print the map.
 
-// The empty interface type essentially describes no methods. It has no rules.
-// And because of that, it follows that any and every object satisfies the empty interface.
-// Wherever you see an empty interface in a declaration (such as a variable, function parameter or struct field)
-// This means you can use an object of any type.
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-// Create an type called human, it will be a map of a string as a key, and an empty interface as the value
-
+// TODO: Declare type human map[string]any.
 
 func main() {
-	// make a new human, assign it to the person variable
-
-	// set the person "name" to "Alice"
-
-	// Set the persons age to any int
-
-	// Set the person height to any float64
-
-	// print the person
-    fmt.Printf("%+v", person)
+	// TODO: Create a human map, populate name, age, height, and print it with fmt.Printf("%+v\n", person).
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Interfaces -  Empty interfaces
+// Exercise: Empty interfaces (any)
+// "any" is a predeclared alias for interface{} that can hold a value of any type.
 
-// The empty interface type essentially describes no methods. It has no rules.
-// And because of that, it follows that any and every object satisfies the empty interface.
-// Wherever you see an empty interface in a declaration (such as a variable, function parameter or struct field)
-// This means you can use an object of any type.
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-// Create an type called human, it will be a map of a string as a key, and an empty interface as the value
-type human map[string]interface{}
+type human map[string]any
 
 func main() {
-	// make a new human, assign it to the person variable
-	person := make(human)
-	// set the person "name" to "Alice"
-	person["name"] = "Alice"
-	// Set the persons age to any int
-    person["age"] = 21
-	// Set the person height to any float64
-    person["height"] = 167.64
-	// print the person
-    fmt.Printf("%+v", person)
+	person := human{
+		"name":   "Alice",
+		"age":    21,
+		"height": 167.64,
+	}
+
+	fmt.Printf("%+v\n", person)
 }
 ```
+<!-- solution:end -->
 
 </details>

@@ -1,25 +1,20 @@
-// Exercise: Set up a simple HTTP Server
-
-// We will use the net/http library
-// https://pkg.go.dev/net/http
-
-// Like with ExpressJS, we will make a web server, and the web server will serve the "/bar" route
-// and the response should be "Hello, /var". BUT don't hardcode the URI!
-// Changing the http.HandleFunc 1st variable (the URI), the message served should also change.
-// Example: If I set my webserver at /newpath, my response will be "Hello, /newpath"
+// Exercise: Dynamic HTTP routes
+// Serve "/bar" and dynamically echo the requested path (safely HTML-escaped),
+// AND handle "/hello/{name}" using Go 1.22+ path parameters with r.PathValue("name").
 
 package main
 
-import "net/http"
-import "fmt"
-import "html"
-import "log"
+import (
+	"fmt"
+	"html"
+	"log"
+	"net/http"
+)
 
 func main() {
+	mux := http.NewServeMux()
 
-  http.HandleFunc(/**/ , func(w http.ResponseWriter, r *http.Request) {
-	  
-  })
-
-  log.Fatal(http.ListenAndServe(":8080", nil))
+	// TODO: Register "GET /bar" echoing r.URL.Path, and "GET /hello/{name}" using r.PathValue("name").
+	_, _, _ = fmt.Fprintf, html.EscapeString, log.Fatal
+	_ = mux
 }

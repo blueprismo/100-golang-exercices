@@ -1,32 +1,32 @@
-// Exercise: Channels synchronisation
-
-// There are two goroutines now
-// Call the first goroutine (named 'task') and run the second goroutine 'task2' ONLY after the first one has finished
+// Exercise: Sequential execution with channels
+// Run task1 as a goroutine and start task2 only after task1 completes.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func task(done chan bool) {
+func task1(done chan<- bool) {
 	fmt.Print("running Task1 goroutine...")
 	time.Sleep(time.Second)
 	fmt.Println("done")
 	done <- true
 }
 
-func task2() {
+func task2(done chan<- bool) {
 	fmt.Println("Task2 goroutine...")
+	done <- true
 }
 
 func main() {
-	var done chan bool = make(chan bool, 1)
-	fmt.Println("I am running in the main thread concurrently")
-	// Your code goes here
-	go task(done)
+	done := make(chan bool, 1)
+	fmt.Println("I am running in the main goroutine concurrently")
+
+	go task1(done)
 	if <-done {
-		go task2()
-		time.Sleep(time.Second)
+		go task2(done)
+		<-done
 	}
 }
-

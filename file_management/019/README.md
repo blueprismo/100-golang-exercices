@@ -11,37 +11,55 @@ func Rename(oldpath, newpath string) error
 
 Exercise: Rename an existing file from an old name to a new name.
 
+<!-- starter:start -->
 ```go
+// Exercise: Rename a file from name1.txt to name2.txt
+// Tip: use os.Rename from the "os" package.
+
 package main
 
-import "os"
+import (
+	"fmt"
+	"log"
+	"os"
+)
 
-
-func main () {
-  var old_name, new_name string
-  // Here goes your code
-
+func main() {
+	src := "name1.txt"
+	dest := "name2.txt"
+	// TODO: Rename src to dest using os.Rename and handle any error.
+	_, _ = src, dest
+	_ = log.Fatal
+	_ = os.Rename
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
-```golang
+<!-- solution:start -->
+```go
+// Exercise: Rename a file from name1.txt to name2.txt
+// Tip: use os.Rename from the "os" package.
+
 package main
 
-import "os"
+import (
+	"log"
+	"os"
+)
 
+func main() {
+	src := "name1.txt"
+	dest := "name2.txt"
 
-func main () {
-  var src, dest string
-  // Here goes your code
-  
-  src = "name1.txt"
-  dest = "name2.txt"
-
-  os.Rename(src, dest)
+	if err := os.Rename(src, dest); err != nil {
+		log.Fatal(err)
+	}
 }
 ```
+<!-- solution:end -->
 
 </details>

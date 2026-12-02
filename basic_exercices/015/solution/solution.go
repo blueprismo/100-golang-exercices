@@ -1,34 +1,25 @@
-// Exercise: User input
-// Get a number from the console and check if it's odd
-
-// You can create another function or do it everything in the main func :) 
+// Exercise: Recap (User input, functions, and conditionals)
+// Read a number from the console and check whether it is even or odd.
 
 package main
 
 import "fmt"
 
-func main () {
-	var number int32
-	fmt.Println("Enter a number: ")
-	fmt.Scanln(&number)
+func main() {
+	var number int
+	fmt.Print("Enter a number: ")
+	if _, err := fmt.Scanln(&number); err != nil {
+		fmt.Println("Invalid number:", err)
+		return
+	}
 
-	iseven(number)
-
-	/*
-	Possible solution without an additional function
-	if (number % 2 == 0) { 
-		fmt.Println("It's even")
-	} else { 
-		fmt.Println("It's odd")
-	}*/
+	if isEven(number) {
+		fmt.Println("It is even")
+	} else {
+		fmt.Println("It is odd")
+	}
 }
 
-func iseven(number int32) bool {
-	if (number % 2 == 0) {
-		fmt.Println("is even")
-		return true
-	}  else { 
-		fmt.Println("is odd")
-		return false
-	}
+func isEven(number int) bool {
+	return number%2 == 0
 }

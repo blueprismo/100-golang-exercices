@@ -1,17 +1,17 @@
-// Exercise: Functions
-
-// Create a function that returns 2 integer values
-// There will be 2 arguments (int)
-// The first returned value will be the sum of the arguments, and the second the substraction of them
+// Exercise: Functions with multiple return values
+// Implement operation(x, y int) (int, int) returning (x + y, x - y).
 
 package main
 
 import "fmt"
 
 func operation(x, y int) (int, int) {
-	
+	// TODO: Return sum and difference of x and y.
+	_, _ = x, y
+	return 0, 0
 }
 
-func main () {
-	
+func main() {
+	sum, diff := operation(10, 5)
+	fmt.Println(sum, diff)
 }

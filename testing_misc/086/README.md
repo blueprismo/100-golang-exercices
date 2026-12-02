@@ -1,89 +1,73 @@
-# Exercise 86: Benchmark Testing
+# Exercise 86: Benchmark Testing (`for b.Loop()`)
 
-## What is Benchmarking?
+## Modern Go Benchmarking (Go 1.24+)
 
-Benchmarking measures the performance of your code by running it many times and measuring execution time, memory allocations, and other performance metrics. Go's testing package includes built-in benchmarking support.
-
-## Benchmark Functions
-
-Benchmark functions must:
-- Start with `Benchmark` prefix
-- Accept `*testing.B` parameter
-- Use `b.N` in a loop to run the code being tested
-- Have signature: `func BenchmarkXxx(b *testing.B)`
-
-## The b.N Loop
-
-The testing framework automatically adjusts `b.N` to get reliable timing measurements:
-- Starts with small N, increases until benchmark runs long enough
-- Typically runs for at least 1 second
-- Reports operations per second (ns/op, μs/op, etc.)
-
-## Example Benchmark Structure
+Since Go 1.24, **`for b.Loop()`** is the preferred way to write benchmarks instead of the older `for i := 0; i < b.N; i++`:
 
 ```go
-func BenchmarkExample(b *testing.B) {
-    for i := 0; i < b.N; i++ {
-        // Code being benchmarked
-        result := ExpensiveFunction()
-        _ = result // Prevent optimization
+func BenchmarkRandInt(b *testing.B) {
+    for b.Loop() {
+        rand.Int()
     }
 }
 ```
 
-## Running Benchmarks
+Why `b.Loop()` is better:
+- Expensive setup before the loop and cleanup after the loop run **once** instead of per iteration count ramp-up, with timers managed automatically.
+- The compiler will not optimize away calls inside `b.Loop()`.
+
+Run benchmarks with:
 
 ```bash
-go test -bench .           # Run all benchmarks
-go test -bench BenchmarkXxx # Run specific benchmark
-go test -bench . -benchmem  # Include memory stats
+go test -bench=. -benchmem ./testing_misc/086/solution
 ```
-
-## Benchmark Output
-
-```
-BenchmarkExample-8    1000000    1234 ns/op    456 B/op    7 allocs/op
-```
-- Function name and GOMAXPROCS
-- Number of iterations
-- Nanoseconds per operation
-- Bytes allocated per operation
-- Allocations per operation
 
 ## Your Task
 
-Look at the main_test.go file and complete the exercise by:
-1. Creating a benchmark function with proper signature
-2. Using b.N in a loop to measure performance
-3. Understanding how Go's benchmark system works
+Implement `BenchmarkRandInt` using `for b.Loop()` and `math/rand/v2`'s `rand.Int()`.
 
-This exercise introduces performance testing and helps you identify bottlenecks in your code.
-
-```go
-
-```
-
-<details>
-<summary> Solution: </summary>
-
+<!-- starter:start -->
 ```go
 package main
 
-// import the "testing" library
 import (
-    "testing"
-    "math/rand"
+	"math/rand/v2"
+	"testing"
 )
 
-// Here, create a function named BenchmarkXxxxxxx with the signature (b *testing.B)
-func BenchmarkRandInt (b *testing.B){
-    // make a for loop from 0 to b.N 
-    for i := 0; i < b.N ; i++{
-        rand.Int()
-    }
-} 
-// Now run go test -bench . /path/to/this/file
-// and see what happens!
+// Exercise: Benchmark Testing
+// Write BenchmarkRandInt(b *testing.B) using Go 1.24+'s `for b.Loop()` idiom
+// to benchmark rand.Int() from math/rand/v2.
+// Run with: go test -bench=. -benchmem
+func BenchmarkRandInt(b *testing.B) {
+	// TODO: Replace this with `for b.Loop() { rand.Int() }`.
+	_ = rand.Int
+	_ = b
+}
 ```
+<!-- starter:end -->
+
+<details>
+<summary>Solution:</summary>
+
+<!-- solution:start -->
+```go
+package main
+
+import (
+	"math/rand/v2"
+	"testing"
+)
+
+// BenchmarkRandInt uses Go 1.24+'s b.Loop(), which handles timer reset automatically
+// and prevents the compiler from optimizing away the benchmarked call.
+// Run with: go test -bench=. -benchmem
+func BenchmarkRandInt(b *testing.B) {
+	for b.Loop() {
+		rand.Int()
+	}
+}
+```
+<!-- solution:end -->
 
 </details>

@@ -2,12 +2,9 @@ package main
 
 import "fmt"
 
-func main () {
-	// Printing my name
-	fmt.Println("My Name is Enin")
-	// Printing my address!
-	fmt.Println("My address is: Summs Rift 42")
+func main() {
+	// Print my name.
+	fmt.Println("My name is Enin")
+	// Print my address.
+	fmt.Println("My address is: Summoner's Rift 42")
 }
-
-// To run the program:
-// - go run solution.go

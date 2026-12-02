@@ -77,50 +77,59 @@ When you run your completed program, you should see output from your go routine 
 
 Remember that the `go` keyword turns any function call into a goroutine. The function signature doesn't change - you just add `go` before calling it.
 
+<!-- starter:start -->
 ```go
+// Exercise: Goroutines
+// Start start() as a goroutine inside main().
+// Notice how main() continues executing immediately without waiting for the goroutine.
+
 package main
 
 import (
-  "fmt"
-  "time"
+	"fmt"
+	"time"
 )
 
 func main() {
-  // Your go routine goes here
-
-  fmt.Println("Started")
-  // Your time.Sleep goes here
-
-  fmt.Println("Finished")
+	// TODO: Launch start() in a goroutine using the "go" keyword.
+	fmt.Println("Started")
+	// TODO: Sleep briefly (e.g. 1 second) so the goroutine has time to run.
+	_ = time.Second
+	fmt.Println("Finished")
 }
 
 func start() {
-
+	fmt.Println("In Goroutine")
 }
-
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: Goroutines
+// Launch a goroutine with the "go" keyword.
+
 package main
 
 import (
-  "fmt"
-  "time"
+	"fmt"
+	"time"
 )
 
 func main() {
-  go start()
-  fmt.Println("Started")
-  time.Sleep(1 * time.Second)
-  fmt.Println("Finished")
+	go start()
+	fmt.Println("Started")
+	time.Sleep(1 * time.Second)
+	fmt.Println("Finished")
 }
 
 func start() {
-  fmt.Println("In Goroutine")
+	fmt.Println("In Goroutine")
 }
 ```
+<!-- solution:end -->
 
 </details>

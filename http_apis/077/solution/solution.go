@@ -1,37 +1,36 @@
-// Exercise: Let's talk about ServeMux! And receivers in functions.
+// Exercise: ServeMux with stateful handlers
+// A struct implementing ServeHTTP satisfies http.Handler and can hold concurrency-safe state.
+
 package main
 
-import "net/http"
-import "log"
-import "fmt"
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"sync/atomic"
+	"time"
+)
 
-// We will have this Counter struct
 type Counter struct {
-  n int
+	n atomic.Int64
 }
 
-// Imagine we have this counter.
-func (ctr *Counter) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-  ctr.n++
-  fmt.Fprintf(w, "counter = %d\n", ctr.n)
+func (ctr *Counter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	count := ctr.n.Add(1)
+	fmt.Fprintf(w, "counter = %d\n", count)
 }
 
-func main() {  
-  // Create a ServeMux variable called 'mux'
-  // And assign it the value of a new servemux
-  mux := http.NewServeMux()
+func main() {
+	mux := http.NewServeMux()
+	ctr := new(Counter)
+	mux.Handle("GET /counter", ctr)
 
-  // Register a new Counter element in a variable called 'ctr'
-  ctr := new(Counter) // This will initialize the value to 0!
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
 
-  // Now we will use the Handle() function
-  // The first argument will be the "/counter" pattern
-  // The second argument will be the ctr function, in this case we can see very clearly how the handler acts as middleware. 
-  mux.Handle("/counter", ctr)
-
-  // Start the server with ListenAndServe() function, and as the second parameter use the "mux" servemux you have created!
-  server := http.ListenAndServe(":8080", mux)
-  if (server != nil){
-    log.Print("Cannot start sever")
-  }
+	log.Println("Listening on http://localhost:8080/counter")
+	log.Fatal(srv.ListenAndServe())
 }

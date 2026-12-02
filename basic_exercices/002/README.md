@@ -16,35 +16,35 @@ They comment multiple lines, they use the `/* <COMMENT> */` syntax.
 
 Exercise: Create a program that shows your name, address and also has some comments in it
 
+<!-- starter:start -->
 ```go
+// Exercise: Create a program that prints your name and address and includes comments explaining each step.
+// - Use the "fmt" package
+
 package main
 
-import "fmt"
-
-func main () {
-  // Here goes your code
+func main() {
+	// TODO: Import "fmt" and print your name and address with descriptive comments.
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
 package main
 
 import "fmt"
 
-func main () {
-    /*
-    This is a
-    multiline
-    comment
-    */
-  // Printing my name
-  fmt.Println("My Name is John")
-  // Printing my address!
-  fmt.Println("My address is: Summs Rift 42")
+func main() {
+	// Print my name.
+	fmt.Println("My name is Enin")
+	// Print my address.
+	fmt.Println("My address is: Summoner's Rift 42")
 }
 ```
+<!-- solution:end -->
 
 </details>

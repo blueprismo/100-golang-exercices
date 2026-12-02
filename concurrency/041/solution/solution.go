@@ -1,21 +1,25 @@
-// Exercise: Channels - Closing
-
-// Create a string channel "c" (make it a buffered channel)
-// Add 2 different strings directly into that channel.
-// Close the channel with the close() statement and read a quote from the channel, Can you read it?
+// Exercise: Closing channels
+// Closing a buffered channel still allows receivers to drain already-buffered values.
 
 package main
 
 import "fmt"
 
-
-func main () {
-	var c chan string = make(chan string,2)
+func main() {
+	c := make(chan string, 2)
 
 	c <- "Hello"
-	c <- "how are you?"
+	c <- "How are you?"
 
-	fmt.Println( <- c)
+	fmt.Println(<-c)
 	close(c)
-	fmt.Println( <- c)
+
+	// Remaining buffered values can still be read after close().
+	if msg, ok := <-c; ok {
+		fmt.Println(msg)
+	}
+
+	// Subsequent reads immediately return the zero value and ok == false.
+	msg, ok := <-c
+	fmt.Printf("after drain: msg=%q, ok=%t\n", msg, ok)
 }

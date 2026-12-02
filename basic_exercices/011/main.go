@@ -1,14 +1,14 @@
-// Exercise: RANGE and Blank identifier
-// use range to print the values of the array
-// use the blank identifier variable to supress the index, DON'T show the index, just the values of the array!
+// Exercise: Range and the blank identifier
+// Use range to print only the values of the array.
+// Use the blank identifier (_) to discard the index.
 
 package main
 
 import "fmt"
 
-func main () {
-	// initialized array of 10 int values [1..10]
-	var arr = [10]int{1,2,3,4,5,6,7,8,9,10}
-	// Here goes your code
-	
+func main() {
+	arr := [10]int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+	// TODO: Iterate over arr with range using _ for the index and print each value.
+	_ = arr
+	fmt.Println("TODO")
 }

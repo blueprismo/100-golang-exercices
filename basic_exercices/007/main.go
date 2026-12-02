@@ -1,13 +1,14 @@
-// Exercise: With a single string variable, use access the first character with the string index
-// This is only valid with ASCII characters, and the print value will be the ASCII number
-// string[n] is how you should access the value
+// Exercise: Accessing bytes in a string by index
+// Access and print the first byte (ASCII value) of a string using string[0].
+// Note: indexing a Go string accesses raw bytes (safe for ASCII; use runes for multi-byte UTF-8).
 
 package main
 
 import "fmt"
 
-func main () {
-	// Here goes your code
-	var string1 string
-	// ...
+func main() {
+	helloWorld := "Hello World!"
+	// TODO: Print the first byte (and optionally character) of helloWorld.
+	_ = helloWorld
+	fmt.Println("TODO")
 }

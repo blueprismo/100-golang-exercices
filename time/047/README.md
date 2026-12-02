@@ -65,47 +65,49 @@ The program should display a time that is exactly 20 minutes after the current t
 
 Remember that `time.Minute` is a duration constant, so `20 * time.Minute` creates a 20-minute duration.
 
+<!-- starter:start -->
 ```go
-// Exercise: Time
-
-// Add 20 minutes to the current time (shown in UTC)
+// Exercise: Time arithmetic
+// Add 20 minutes to the current UTC time and print both timestamps.
 
 package main
 
 import (
-    "fmt"
-    "time"
+	"fmt"
+	"time"
 )
 
 func main() {
-  current := time.Now().UTC()
-  inTenMinutes := 
-  
-  fmt.Println(inTenMinutes)
+	current := time.Now().UTC()
+	// TODO: Add 20 minutes to current using current.Add(20 * time.Minute).
+	fmt.Println("Now:", current)
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Time
-
-// Add 20 minutes to the current time (shown in UTC)
+// Exercise: Time arithmetic
+// Add 20 minutes to the current UTC time.
 
 package main
 
 import (
-    "fmt"
-    "time"
+	"fmt"
+	"time"
 )
 
 func main() {
-  current := time.Now().UTC()
-  inTenMinutes := current.Add(time.Minute * 20 )
-  
-  fmt.Println(inTenMinutes)
+	current := time.Now().UTC()
+	inTwentyMinutes := current.Add(20 * time.Minute)
+
+	fmt.Println("Now:            ", current.Format(time.RFC3339))
+	fmt.Println("In 20 minutes:  ", inTwentyMinutes.Format(time.RFC3339))
 }
 ```
+<!-- solution:end -->
 
 </details>

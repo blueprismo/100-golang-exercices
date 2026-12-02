@@ -1,18 +1,18 @@
 // Exercise: Read a file
+// Use os.ReadFile (which replaced the deprecated io/ioutil.ReadFile in Go 1.16)
+// to read and print the contents of "read.txt".
 
-// beware: You should run this code where the read file is, or reference it!
 package main
 
 import (
+	"fmt"
 	"log"
-  	"fmt"
 	"os"
 )
 
 func main() {
-	data, err := os.ReadFile()
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Println()
+	// TODO: Replace the path if needed and read "read.txt" with os.ReadFile.
+	_ = log.Fatal
+	_ = os.ReadFile
+	fmt.Println("TODO")
 }

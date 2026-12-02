@@ -1,19 +1,18 @@
 // Exercise: Read a file
-// Tip: use the "io/ioutil" package
+// Run from file_management/017 (or pass a path) so "read.txt" can be found.
 
-// beware: You should run this code where the read file is, or reference it!
 package main
 
 import (
+	"fmt"
 	"log"
-  	"fmt"
 	"os"
 )
 
 func main() {
-	data, err := os.ReadFile("/tmp/test.txt")
+	data, err := os.ReadFile("read.txt")
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(string(data)) // or os.Stdout.Write(data)
+	fmt.Println(string(data))
 }

@@ -1,113 +1,90 @@
-# Exercise 73: Dynamic HTTP Routes
+# Exercise 73: Dynamic HTTP Routes & Path Parameters
 
-## Dynamic Route Responses
+## Enhanced `net/http.ServeMux` Routing (Go 1.22+)
 
-Instead of hardcoding responses, you can make your server dynamically respond based on the requested URL path.
-
-## Accessing Request Information
-
-The `*http.Request` parameter contains information about the request:
+Go's standard library `http.ServeMux` natively supports HTTP method matching and named path parameters — no third-party router needed for common REST patterns:
 
 ```go
-func handler(w http.ResponseWriter, r *http.Request) {
-    path := r.URL.Path        // "/some/path"
-    method := r.Method        // "GET", "POST", etc.
-    host := r.Host           // "localhost:8080"
-}
+mux.HandleFunc("GET /hello/{name}", func(w http.ResponseWriter, r *http.Request) {
+    name := html.EscapeString(r.PathValue("name"))
+    fmt.Fprintf(w, "Hello, %s!\n", name)
+})
 ```
 
-## HTML Escaping
-
-When including user input (like URL paths) in responses, use `html.EscapeString()` to prevent XSS attacks:
-
-```go
-safeOutput := html.EscapeString(userInput)
-```
-
-## Dynamic Response Example
-
-```go
-func handler(w http.ResponseWriter, r *http.Request) {
-    path := r.URL.Path
-    response := fmt.Sprintf("Hello, %s", html.EscapeString(path))
-    fmt.Fprintf(w, response)
-}
-```
+Always escape untrusted path input with `html.EscapeString` when echoing it back, and configure `ReadHeaderTimeout` on `&http.Server{...}` to protect against Slowloris attacks.
 
 ## Your Task
 
-Create an HTTP server where:
-1. The handler responds with "Hello, [path]" 
-2. The [path] part is the actual URL path requested
-3. If you visit `/bar`, it responds "Hello, /bar"
-4. If you visit `/newpath`, it responds "Hello, /newpath"
-5. Use proper HTML escaping for security
+1. Register `"GET /bar"` echoing the escaped `r.URL.Path`.
+2. Register `"GET /hello/{name}"` extracting `r.PathValue("name")` and greeting the caller.
+3. Test with `curl http://localhost:8080/bar` and `curl http://localhost:8080/hello/Gopher`.
 
-## Testing Different Paths
-
-- http://localhost:8080/bar → "Hello, /bar"
-- http://localhost:8080/test → "Hello, /test"  
-- http://localhost:8080/anything → "Hello, /anything"
-
-This demonstrates how to create dynamic web responses based on the request.
-
+<!-- starter:start -->
 ```go
-// Exercise: Set up a simple HTTP Server
-
-// We will use the net/http library
-// https://pkg.go.dev/net/http
-
-// Like with ExpressJS, we will make a web server, and the web server will serve the "/bar" route
-// and the response should be "Hello, /var". BUT don't hardcode the URI!
-// Changing the http.HandleFunc 1st variable (the URI), the message served should also change.
-// Example: If I set my webserver at /newpath, my response will be "Hello, /newpath"
+// Exercise: Dynamic HTTP routes
+// Serve "/bar" and dynamically echo the requested path (safely HTML-escaped),
+// AND handle "/hello/{name}" using Go 1.22+ path parameters with r.PathValue("name").
 
 package main
 
-import "net/http"
-import "fmt"
-import "html"
-import "log"
+import (
+	"fmt"
+	"html"
+	"log"
+	"net/http"
+)
 
 func main() {
+	mux := http.NewServeMux()
 
-  http.HandleFunc(/**/ , func(w http.ResponseWriter, r *http.Request) {
-	  
-  })
-
-  log.Fatal(http.ListenAndServe(":8080", nil))
+	// TODO: Register "GET /bar" echoing r.URL.Path, and "GET /hello/{name}" using r.PathValue("name").
+	_, _, _ = fmt.Fprintf, html.EscapeString, log.Fatal
+	_ = mux
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Set up a simple HTTP Server
-
-// We will use the net/http library
-// https://pkg.go.dev/net/http
-
-// Like with ExpressJS, we will make a web server, and the web server will serve the "/bar" route
-// and the response should be "Hello, /var". BUT don't hardcode the URI!
-// Changing the http.HandleFunc 1st variable (the URI), the message served should also change.
-// Example: If I set my webserver at /newpath, my response will be "Hello, /newpath"
+// Exercise: Dynamic HTTP routes
+// Echo the request path dynamically and extract path parameters with Go 1.22+ ServeMux patterns.
 
 package main
 
-import "net/http"
-import "fmt"
-import "html"
-import "log"
+import (
+	"fmt"
+	"html"
+	"log"
+	"net/http"
+	"time"
+)
 
 func main() {
+	mux := http.NewServeMux()
 
-  http.HandleFunc("/bar", func(w http.ResponseWriter, r *http.Request) {
-	  fmt.Fprintf(w, "Hello, %q", html.EscapeString(r.URL.Path))
-  })
+	mux.HandleFunc("GET /bar", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "Hello, %q\n", html.EscapeString(r.URL.Path))
+	})
 
-  log.Fatal(http.ListenAndServe(":8080", nil))
+	// Go 1.22+ enhanced routing supports named wildcards directly in the standard library:
+	mux.HandleFunc("GET /hello/{name}", func(w http.ResponseWriter, r *http.Request) {
+		name := html.EscapeString(r.PathValue("name"))
+		fmt.Fprintf(w, "Hello, %s!\n", name)
+	})
+
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	log.Println("Listening on http://localhost:8080")
+	log.Fatal(srv.ListenAndServe())
 }
 ```
+<!-- solution:end -->
 
 </details>

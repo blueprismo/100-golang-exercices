@@ -1,4 +1,8 @@
-// Interfaces -  Empty interfaces, bear in mind...
+// Exercise: Safe type assertions & Go 1.27 generic methods
+// Use the comma-ok form `age, ok := person["age"].(int)` to safely assert types without panicking.
+// Bonus (Go 1.27): Implement a generic method `func (h human) Get[T any](key string) (T, bool)`
+// so callers can retrieve typed values cleanly!
+
 package main
 
 import (
@@ -6,22 +10,16 @@ import (
 	"log"
 )
 
-type human map[string]interface{}
+type human map[string]any
 
-// But there's an important thing to point out when it comes to retrieving and using a value from this map
-// let's say that we want to get the "age" value and increment it by 1.
 func main() {
-	person := make(human)
-	person["name"] = "Alice"
-    person["age"] = 21
-    person["height"] = 167.64
+	person := human{
+		"name":   "Alice",
+		"age":    21,
+		"height": 167.64,
+	}
 
-	// Type assertion for the integer. use .(int) for type assertion!
-	
-	// Check that the assertion was alright
-	
-
-	person["age"] = age + 1
-
-    fmt.Printf("%+v", person)
+	// TODO: Safely assert person["age"] to int using comma-ok, log.Fatal if !ok, then increment it.
+	_ = log.Fatal
+	fmt.Printf("%+v\n", person)
 }

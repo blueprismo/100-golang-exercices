@@ -62,60 +62,57 @@ You should be able to send all 4 strings immediately (no blocking), then retriev
 - Buffered channels still block when full (sends) or empty (receives)
 - The order of messages is preserved (FIFO - First In, First Out)
 
+<!-- starter:start -->
 ```go
-// Channels that accept a single message (<-) are synchronous. But go also can use async channels, or buffered channels
-// Create a buffered string channel with a capacity of 4
-// Send directly 4 different strings to that channel.
-// Use the pop_message function 4 times to unbuffer the channel and see how it works
+// Exercise: Buffered channels
+// Create a buffered string channel with capacity 4, send 4 strings into it,
+// and read them back using popMessage.
 
 package main
 
 import "fmt"
-import "time"
 
-
-func pop_message (c chan string){
-  msg := <- c
-  fmt.Println(msg)
+func popMessage(c <-chan string) {
+	msg := <-c
+	fmt.Println(msg)
 }
-func main () {
-  // Your code goes here
 
-  // this sleep is in order to not exit the program sooner than the routine lifetime :)
-  time.Sleep(1 * time.Second)
+func main() {
+	// TODO: Create make(chan string, 4), send 4 strings, and call popMessage 4 times.
+	_ = popMessage
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: Buffered channels
+// Send 4 strings into a buffered channel of capacity 4 and read them in FIFO order.
+
 package main
 
 import "fmt"
-import "time"
 
-
-func pop_message (c chan string){
-  msg := <- c
-  fmt.Println(msg)
+func popMessage(c <-chan string) {
+	msg := <-c
+	fmt.Println(msg)
 }
-func main () {
-  // Your code goes here
-  var c chan string = make(chan string, 4)
-  c <- "My"
-  c <- "Name"
-  c <- "is"
-  c <- "Enin"
 
-  pop_message(c)
-  pop_message(c)
-  pop_message(c)
-  pop_message(c)
+func main() {
+	c := make(chan string, 4)
+	c <- "My"
+	c <- "Name"
+	c <- "is"
+	c <- "Enin"
 
-  // this sleep is in order to not exit the program sooner than the routine lifetime :)
-  time.Sleep(1 * time.Second)
+	for range 4 {
+		popMessage(c)
+	}
 }
 ```
+<!-- solution:end -->
 
 </details>

@@ -1,29 +1,26 @@
-// Exercise: Channels - Range (unbuffered)
-
-// In this exercise we will use the range keyword to iterate over a UNbuffered (sync) channel.
-// Create a unbuffered channel (type int)
-// Create a goroutine that:
-// Has an infinite loop -> prints the current second and waits for a second
-// Use the range iterator in the main function to see each second
+// Exercise: Range over an unbuffered channel
+// Stream values from a goroutine over an unbuffered channel and close it when done.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func second(c chan int){
-	for {
+func sendSeconds(c chan<- int) {
+	defer close(c)
+	for range 5 {
 		c <- time.Now().Second()
 		time.Sleep(time.Second)
 	}
 }
 
-func main () {
-	var c chan int = make(chan int)
+func main() {
+	c := make(chan int)
+	go sendSeconds(c)
 
-	go second(c)
-	
-	for element := range c {
-		fmt.Println(element)
+	for second := range c {
+		fmt.Println(second)
 	}
 }

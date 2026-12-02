@@ -1,7 +1,7 @@
-// Exercise: Create a program that puts the "Hello World!" string inside a string variable called "helloWorld"
+// Exercise: Store the string "Hello World!" in a string variable called "helloWorld" and print it.
 
 package main
 
 func main() {
-	// Here goes your code
+	// TODO: Declare helloWorld, assign "Hello World!", and print it using fmt.Println.
 }

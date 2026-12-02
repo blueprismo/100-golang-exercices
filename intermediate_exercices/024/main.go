@@ -1,12 +1,13 @@
 // Exercise: Pointers
+// Print the memory address of variable x using the address-of operator (&).
 
-// Print the address of a variable
 package main
 
 import "fmt"
 
-func main () {
-    var x int = 5
-	// Your code goes here
-	
+func main() {
+	x := 5
+	// TODO: Print the memory address of x.
+	_ = x
+	fmt.Println("TODO")
 }

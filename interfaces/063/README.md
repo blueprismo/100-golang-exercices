@@ -57,86 +57,68 @@ func (r rect) area() float64 {
 
 By implementing the `area()` method, your `rect` type automatically satisfies the `geometry` interface - no explicit declaration needed!
 
+<!-- starter:start -->
 ```go
-// Interfaces - Intro - Implicit implementation
-
-// In golang, we don't use the "implements" keyword when using an interface.
-// We don't have to say that explicitly, instead we need some type to satisfy the area() method.
-// We say something implements an interface if it has a method with the exact signature.
-// Inside our geometry interface, we have a signature called "area()"
-// In this exercise, we are going to create a function with that signature!
+// Exercise: Interfaces - Implicit implementation
+// Go does not have an "implements" keyword — a type satisfies an interface simply
+// by implementing its methods.
+// Implement area() float64 on rect and print its area via the geometry interface.
 
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-type geometry interface{
+type geometry interface {
 	area() float64
 }
 
-// A rectangle struct
 type rect struct {
-    width, height float64
+	width, height float64
 }
 
-// We are going to create a function with the area() signature.
-// The function will be a receiver function (the receiver will be a rectangle "r")
-// The function will be named area, without any arguments and will return a float64 value
-
-	// The return value will be the area of the rectangle
-
-
+// TODO: Implement func (r rect) area() float64 returning r.width * r.height.
 
 func main() {
-	// Create a new rectangle and store it in a variable
-	
-	// Print the variable
-	fmt.Println(r.area())
+	r := rect{width: 3, height: 4}
+	// TODO: Call r.area() (or pass r to a function accepting geometry) and print the result.
+	fmt.Printf("rect: %+v\n", r)
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Interfaces - Intro - Implicit implementation
-
-// In golang, we don't use the "implements" keyword when using an interface.
-// We don't have to say that explicitly, instead we need some type to satisfy the area() method.
-// We say something implements an interface if it has a method with the exact signature.
-// Inside our geometry interface, we have a signature called "area()"
-// In this exercise, we are going to create a function with that signature!
+// Exercise: Interfaces - Implicit implementation
+// Because rect defines area() float64, it automatically satisfies the geometry interface.
 
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-type geometry interface{
+type geometry interface {
 	area() float64
 }
 
-// A rectangle struct
 type rect struct {
-    width, height float64
+	width, height float64
 }
 
-// We are going to create a function with the area() signature.
-// The function will be a receiver function (the receiver will be a rectangle "r")
-// The function will be named area, without any arguments and will return a float64 value
 func (r rect) area() float64 {
-	// The return value will be the area of the rectangle
-    return r.width * r.height
+	return r.width * r.height
+}
+
+func printArea(g geometry) {
+	fmt.Println("Area:", g.area())
 }
 
 func main() {
-	// Create a new rectangle and store it in a variable
 	r := rect{width: 3, height: 4}
-	fmt.Println(r.area())
+	printArea(r)
 }
 ```
+<!-- solution:end -->
 
 </details>

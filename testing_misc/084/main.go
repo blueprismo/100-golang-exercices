@@ -1,17 +1,17 @@
+// Exercise: Understanding Test Failures
+// HelloTest currently returns the wrong greeting.
+// 1. Remove t.Skip in main_test.go and run `go test -v` to observe a test failure.
+// 2. Notice the difference between t.Errorf (records failure and continues) and t.Fatalf (stops immediately).
+// 3. Fix HelloTest so the test passes!
+
 package main
 
 import "fmt"
 
-// Testing!! break the test!!!
-
-
-// Now let's see what happens when a test fails!
-// Exercise: Create a function that returns a string "Hello, Test. THIS WILL FAIL"
 func HelloTest() string {
-  return "Hello, Test. THIS WILL FAIL"
+	return "Hello, Test. THIS WILL FAIL"
 }
 
-
 func main() {
-  fmt.Println(HelloTest())
+	fmt.Println(HelloTest())
 }

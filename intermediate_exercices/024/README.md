@@ -26,31 +26,41 @@ fmt.Println(i) // prints: 21
 
 Exercise: Print the memory address of a variable
 
+<!-- starter:start -->
 ```go
+// Exercise: Pointers
+// Print the memory address of variable x using the address-of operator (&).
+
 package main
 
 import "fmt"
 
-func main () {
-  var x int = 5
-  // Your code goes here
-
+func main() {
+	x := 5
+	// TODO: Print the memory address of x.
+	_ = x
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: Pointers
+// Print the memory address of a variable.
+
 package main
 
 import "fmt"
 
-func main () {
-  var x int = 5
-  // Your code goes here
-  fmt.Println(&x)
+func main() {
+	x := 5
+	fmt.Printf("Address of x: %p\n", &x)
 }
 ```
+<!-- solution:end -->
 
 </details>

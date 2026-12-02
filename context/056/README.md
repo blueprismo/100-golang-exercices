@@ -1,127 +1,87 @@
 # Exercise 56: Context with Values
 
-## Storing Data in Context
+## Passing Request-Scoped Data
 
-Context can carry request-scoped values across API boundaries. This is useful for passing data like user IDs, request IDs, or authentication tokens through your call chain.
+`context.WithValue(parent, key, val)` derives a new context carrying a key-value pair.
 
-## context.WithValue()
+### Best Practice: Use a Custom Key Type
 
-The `context.WithValue()` function creates a new context with a key-value pair:
-
-```go
-newCtx := context.WithValue(parentCtx, key, value)
-```
-
-Parameters:
-- **parentCtx**: The parent context to derive from
-- **key**: The key to store (should be comparable type)
-- **value**: The value to store (can be any type)
-
-## Retrieving Values
-
-Use `ctx.Value(key)` to retrieve stored values:
+Always define an unexported custom type for context keys (e.g. `type ctxKey string`) instead of raw `string` literals so keys from different packages can never collide:
 
 ```go
-value := ctx.Value("userID")
-if userID, ok := value.(string); ok {
-    fmt.Println("User ID:", userID)
-}
+type ctxKey string
+
+const nameKey ctxKey = "name"
+
+ctx := context.WithValue(context.Background(), nameKey, "John")
+fmt.Println(ctx.Value(nameKey))
 ```
-
-## Key Best Practices
-
-1. **Use unexported key types**: Prevents key collisions
-2. **Define key constants**: Make keys reusable and type-safe
-3. **Use type assertions**: Values are returned as `interface{}`
-
-## Example Key Pattern
-
-```go
-type contextKey string
-
-const (
-    userIDKey contextKey = "userID"
-    requestIDKey contextKey = "requestID"
-)
-
-// Usage
-ctx = context.WithValue(ctx, userIDKey, "user123")
-userID := ctx.Value(userIDKey).(string)
-```
-
-## What Values to Store
-
-**Good candidates**:
-- User authentication info
-- Request IDs for tracing
-- API keys or tokens
-- Request metadata
-
-**Bad candidates**:
-- Optional parameters (use function parameters instead)
-- Large objects (consider passing directly)
-- Frequently changing data
 
 ## Your Task
 
-1. **Start with a background context**
-2. **Use `context.WithValue()`** to add a key-value pair to the context
-3. **In your `doSomething` function**, retrieve and print the value using `ctx.Value()`
-4. **Choose meaningful key and value** (e.g., "name" -> "John")
+1. Derive a child context with `context.WithValue(ctx, nameKey, "John")`.
+2. Retrieve and print `ctx.Value(nameKey)` inside `doSomething`.
 
-This demonstrates how context can carry data through your function call chain.
-
+<!-- starter:start -->
 ```go
-// Contexts - Add data 
+// Exercise: Contexts - Storing request-scoped values
+// Attach a value to a context with context.WithValue using a custom key type,
+// and retrieve it in doSomething with ctx.Value.
+
 package main
 
 import (
-	"context" 
+	"context"
 	"fmt"
 )
 
+type ctxKey string
+
+const nameKey ctxKey = "name"
+
 func doSomething(ctx context.Context) {
-	// Here, print the ctx.Value() call with the key variable you added in the main function
-	
+	// TODO: Print ctx.Value(nameKey).
+	_, _ = ctx, nameKey
+	fmt.Println("TODO")
 }
 
 func main() {
 	ctx := context.Background()
-	// here we will assign to ctx the context.WithValue() method, the first argument will be the context, the second your key
-	// (this key will be referenced as the "ctx.Value(key)" in the function doSomething above, and the third the value of your key (for example key = Name, value = John)
-	ctx = 
-	// call the function with the empty context created before as it's only argument
+	// TODO: Derive a child context with context.WithValue(ctx, nameKey, "John").
 	doSomething(ctx)
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Contexts - Add data 
+// Exercise: Contexts - Storing request-scoped values
+// Always use a custom unexported key type to avoid key collisions across packages.
+
 package main
 
 import (
-	"context" 
+	"context"
 	"fmt"
 )
 
-// Create a function called doSomething with an argument ctx of type context.Context (this is an interface)
+type ctxKey string
+
+const nameKey ctxKey = "name"
+
 func doSomething(ctx context.Context) {
-	// Here, print the ctx.Value() call with the key variable you added in the main function
-	fmt.Println("doSomething: Name's value is", ctx.Value("Name"))
+	fmt.Println("doSomething: name is", ctx.Value(nameKey))
 }
 
 func main() {
 	ctx := context.Background()
-
-	// here we will assign to ctx the context.WithValue() method, the first argument will be the context, the second your key
-	// (this key will be referenced as the "ctx.Value(key)" in the function doSomething above, and the third the value of your key (for example key = Name, value = John)
-	ctx = context.WithValue(ctx,"Name","John")
-	// call the function with the empty context created before as it's only argument
+	ctx = context.WithValue(ctx, nameKey, "John")
 	doSomething(ctx)
 }
 ```
+<!-- solution:end -->
 
 </details>

@@ -1,22 +1,27 @@
 // Exercise: Tickers
-
-// Create a goroutine with a infinite loop
-// The condition for that infinite loop will be a range that goes over the "time.Tick(time.Second * 1)"
-// And at every Tick, we will print "Tick"
-// In the main function, call the go routine :)
+// Use time.NewTicker with defer ticker.Stop() and a done channel for clean shutdown.
+// Note (Go 1.23+/1.27): Ticker channels are synchronous (unbuffered) and garbage-collected when unreferenced.
 
 package main
 
-import "fmt"
-import "time"
-
-func task() {
-    for range time.Tick(time.Second *1){
-        fmt.Println("Tick ")
-    }
-}
+import (
+	"fmt"
+	"time"
+)
 
 func main() {
-    go task()
-    time.Sleep(time.Second * 5)
+	ticker := time.NewTicker(time.Second)
+	defer ticker.Stop()
+
+	done := time.After(5 * time.Second)
+
+	for {
+		select {
+		case <-done:
+			fmt.Println("Done!")
+			return
+		case t := <-ticker.C:
+			fmt.Println("Tick at", t.Format(time.TimeOnly))
+		}
+	}
 }

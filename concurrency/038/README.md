@@ -70,46 +70,47 @@ The program should demonstrate that the `send` function can only send to the cha
 
 The channel direction for send-only is `chan<- string`. Remember the arrow points **into** the channel for sending.
 
+<!-- starter:start -->
 ```go
-// Exercise: Channels directions (only send/tx)
-
-// Make a goroutine with a channel for only send data.
-// The function should be called "send" and the send-only channel should be it's 1st and only argument
-// Receive data from that channel is prohibited / will cause compiler errors
+// Exercise: Channel directions (send-only)
+// Create a function send(c chan<- string) that can only send to c.
+// Call send(c) and print the received value in main.
 
 package main
 
 import "fmt"
 
-func main () {
-	var c chan string = make(chan string, 1)
-	
+func main() {
+	c := make(chan string, 1)
+	// TODO: Define send(c chan<- string), call send(c), and print <-c.
+	_ = c
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Channels directions (only send/tx)
-
-// Make a goroutine with a channel for only send data.
-// The function should be called "send" and the send-only channel should be it's 1st and only argument
-// Receive data from that channel is prohibited / will cause compiler errors
+// Exercise: Channel directions (send-only)
+// A chan<- T parameter enforces at compile time that the function can only send.
 
 package main
 
 import "fmt"
 
-func send(c chan <- string){
+func send(c chan<- string) {
 	c <- "Only send"
 }
 
-func main () {
-	var c chan string = make(chan string, 1)
+func main() {
+	c := make(chan string, 1)
 	send(c)
 	fmt.Println(<-c)
 }
 ```
+<!-- solution:end -->
 
 </details>

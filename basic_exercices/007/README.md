@@ -14,37 +14,44 @@ Exercise: With a single string variable named helloWorld, print only the first c
 
 - string[n] is how you should access the value, with n being the index number.
 
+<!-- starter:start -->
 ```go
-package main
+// Exercise: Accessing bytes in a string by index
+// Access and print the first byte (ASCII value) of a string using string[0].
+// Note: indexing a Go string accesses raw bytes (safe for ASCII; use runes for multi-byte UTF-8).
 
-import "fmt"
-
-func main () {
-  var helloWorld string
-  helloWorld = "Hello World!"
-  // Here goes your code
-  fmt.Println()
-}
-```
-
-<details>
-<summary> Solution: </summary>
-
-```go
 package main
 
 import "fmt"
 
 func main() {
-  // Creating new variable called helloWorld
-  var helloWorld string
-  helloWorld = "Hello World!"
-  // Print the first letter
-  fmt.Println(helloWorld[0])
+	helloWorld := "Hello World!"
+	// TODO: Print the first byte (and optionally character) of helloWorld.
+	_ = helloWorld
+	fmt.Println("TODO")
 }
-
-// To run the program:
-// - go run solution.go
 ```
+<!-- starter:end -->
+
+<details>
+<summary>Solution:</summary>
+
+<!-- solution:start -->
+```go
+// Exercise: Accessing bytes in a string by index
+
+package main
+
+import "fmt"
+
+func main() {
+	helloWorld := "Hello World!"
+	// Prints the ASCII byte value (72 for 'H').
+	fmt.Println(helloWorld[0])
+	// Prints the character representation ('H').
+	fmt.Printf("%c\n", helloWorld[0])
+}
+```
+<!-- solution:end -->
 
 </details>

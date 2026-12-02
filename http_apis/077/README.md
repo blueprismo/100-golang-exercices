@@ -1,132 +1,115 @@
 # Exercise 77: ServeMux with Stateful Handlers
 
-## Stateful HTTP Handlers
+## Concurrency-Safe Stateful `http.Handler`
 
-Sometimes handlers need to maintain state (counters, databases, configuration). You can create struct-based handlers that implement the `http.Handler` interface.
+Each incoming HTTP request in Go runs in its own goroutine. If a stateful handler mutates a struct field (like incrementing a request counter), using a plain `int` creates a **data race**.
 
-## Struct-Based Handlers
+Use `sync/atomic.Int64` (typed atomics, introduced in Go 1.19) to update the counter safely without locks:
 
 ```go
 type Counter struct {
-    mu sync.Mutex
-    n  int
+    n atomic.Int64
 }
 
-func (c *Counter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-    c.mu.Lock()
-    defer c.mu.Unlock()
-    c.n++
-    fmt.Fprintf(w, "Count: %d", c.n)
+func (ctr *Counter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+    count := ctr.n.Add(1)
+    fmt.Fprintf(w, "counter = %d\n", count)
 }
-```
-
-## Thread Safety
-
-When multiple requests access shared state, use synchronization:
-- **sync.Mutex**: For exclusive access
-- **sync.RWMutex**: For read-heavy workloads
-- **atomic**: For simple counters
-
-## Using with ServeMux
-
-```go
-counter := &Counter{}
-mux := http.NewServeMux()
-mux.Handle("/count", counter)  // Note: Handle, not HandleFunc
 ```
 
 ## Your Task
 
-Create a Counter struct that:
-1. Implements the `http.Handler` interface
-2. Maintains an internal counter
-3. Increments the counter on each request
-4. Returns the current count
-5. Uses proper synchronization for thread safety
+1. Instantiate `ctr := new(Counter)`.
+2. Register it at `"GET /counter"` on your `ServeMux` using `mux.Handle`.
+3. Run the server (even with `go run -race`) and refresh `http://localhost:8080/counter` to see it increment safely.
 
-This demonstrates stateful web handlers and concurrent safety.
-
+<!-- starter:start -->
 ```go
-// Exercise: Let's talk about ServeMux! And receivers in functions.
+// Exercise: ServeMux with stateful handlers
+// Counter implements http.Handler via ServeHTTP.
+// Because HTTP handlers run concurrently across goroutines, use sync/atomic.Int64
+// so incrementing the counter is race-free.
+// Register a *Counter at "/counter" using mux.Handle.
+
 package main
 
-import "net/http"
-import "log"
-import "fmt"
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"sync/atomic"
+	"time"
+)
 
-// We will have this Counter struct
 type Counter struct {
-  n int
-}
-// Imagine we have this counter.
-// Bear in mind that this first part of the function
-//   (ctr *Counter) is called a receiver, this means that the function caller WILL be a Counter element
-func (ctr *Counter) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-  ctr.n++
-  fmt.Fprintf(w, "counter = %d\n", ctr.n)
+	n atomic.Int64
 }
 
-func main() {  
-  // Create a ServeMux variable called 'mux'
-  // And assign it the value of a new servemux
-  mux := http.NewServeMux()
+func (ctr *Counter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	count := ctr.n.Add(1)
+	fmt.Fprintf(w, "counter = %d\n", count)
+}
 
-  // Register a new Counter element in a variable called 'ctr' (tip: use the new() function!)
+func main() {
+	mux := http.NewServeMux()
 
-  // Now we will use the Handle() function with the mux variable.
-  // The first argument will be the "/counter" pattern
-  // The second argument will be the ctr function, in this case we can see very clearly how the handler acts as middleware. 
-  
+	// TODO: Create ctr := new(Counter) and register it at "/counter" with mux.Handle.
+	_ = new(Counter)
 
-  // Start the server with ListenAndServe() function, and as the second parameter use the "mux" servemux you have created!
-  server := http.ListenAndServe(":8080", mux)
-  if (server != nil){
-    log.Print("Cannot start sever")
-  }
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	log.Println("Listening on http://localhost:8080")
+	log.Fatal(srv.ListenAndServe())
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Let's talk about ServeMux! And receivers in functions.
+// Exercise: ServeMux with stateful handlers
+// A struct implementing ServeHTTP satisfies http.Handler and can hold concurrency-safe state.
+
 package main
 
-import "net/http"
-import "log"
-import "fmt"
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"sync/atomic"
+	"time"
+)
 
-// We will have this Counter struct
 type Counter struct {
-  n int
+	n atomic.Int64
 }
 
-// Imagine we have this counter.
-func (ctr *Counter) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-  ctr.n++
-  fmt.Fprintf(w, "counter = %d\n", ctr.n)
+func (ctr *Counter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	count := ctr.n.Add(1)
+	fmt.Fprintf(w, "counter = %d\n", count)
 }
 
-func main() {  
-  // Create a ServeMux variable called 'mux'
-  // And assign it the value of a new servemux
-  mux := http.NewServeMux()
+func main() {
+	mux := http.NewServeMux()
+	ctr := new(Counter)
+	mux.Handle("GET /counter", ctr)
 
-  // Register a new Counter element in a variable called 'ctr'
-  ctr := new(Counter) // This will initialize the value to 0!
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
 
-  // Now we will use the Handle() function
-  // The first argument will be the "/counter" pattern
-  // The second argument will be the ctr function, in this case we can see very clearly how the handler acts as middleware. 
-  mux.Handle("/counter", ctr)
-
-  // Start the server with ListenAndServe() function, and as the second parameter use the "mux" servemux you have created!
-  server := http.ListenAndServe(":8080", mux)
-  if (server != nil){
-    log.Print("Cannot start sever")
-  }
+	log.Println("Listening on http://localhost:8080/counter")
+	log.Fatal(srv.ListenAndServe())
 }
 ```
+<!-- solution:end -->
 
 </details>

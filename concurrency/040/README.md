@@ -52,77 +52,73 @@ You should see "Timeout!!!!" printed because the 3-second timeout occurs before 
 - `select` waits for whichever happens first
 - This pattern is non-blocking and deterministic
 
+<!-- starter:start -->
 ```go
 // Exercise: Channels and timeouts
-
-// Create a go routine that uses time.Sleep for 10 seconds, and then add the string "10 seconds passed" into the channel (of type string)
-// in the main program, inside the select block, have 2 cases:
-// 1- The message from the channel
-// 2- A timeout with the "time.After(3 * time.Second)" statement. After timeout happens, print "Timeout!!!!"
-
+// Launch a goroutine that waits 10 seconds before sending "10 seconds passed" into c.
+// In main, select between receiving from c and a 3-second timeout via time.After.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func timeout(c chan string){
-	for {
-		
-	}
+func slowTask(c chan<- string) {
+	// TODO: Loop, sleep 10 seconds, and send "10 seconds passed" into c.
+	_ = c
+	_ = time.Second
 }
 
-func main () {
-	var c1 chan string = make(chan string)
+func main() {
+	c := make(chan string)
+	go slowTask(c)
 
-	go timeout(c1)
-	for {
-		select {
-		
-		}
-	}
-	fmt.Println("Goroutines finished.") // You shouldn't see this message as the goroutines run forever!
+	// TODO: Select between <-c and <-time.After(3 * time.Second).
+	_ = c
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
 // Exercise: Channels and timeouts
-
-// Create a go routine that uses time.Sleep for 10 seconds, and then add the string "10 seconds passed" into the channel (of type string)
-// in the main program, inside the select block, have 2 cases:
-// 1- The message from the channel
-// 2- A timeout with the "time.After(3 * time.Second)" statement. After timeout happens, print "Timeout!!!!"
-
+// Use select with time.After to handle slow channel operations.
+// Note (Go 1.23+/1.27): time.After timers are garbage-collected promptly even if not fired.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
-func timeout(c chan string){
+func slowTask(c chan<- string) {
 	for {
 		time.Sleep(10 * time.Second)
 		c <- "10 seconds passed"
 	}
 }
 
-func main () {
-	var c1 chan string = make(chan string)
+func main() {
+	c := make(chan string)
+	go slowTask(c)
 
-	go timeout(c1)
 	for {
 		select {
-		case msg1 := <-c1:
-			fmt.Println(msg1)
-		case <- time.After(3 * time.Second):
-			fmt.Println("Timeout!!!!")
+		case msg := <-c:
+			fmt.Println(msg)
+		case <-time.After(3 * time.Second):
+			fmt.Println("Timeout!")
 		}
 	}
-	fmt.Println("Goroutines finished.") // You shouldn't see this message as the goroutines run forever!
 }
 ```
+<!-- solution:end -->
 
 </details>

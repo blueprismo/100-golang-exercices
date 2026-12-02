@@ -1,60 +1,65 @@
-# Exercise: Random
+# Exercise 22: Random Numbers (`math/rand/v2`)
 
-## Rand package
+## Modern Random Numbers in Go
 
-The rand package in Go helps generate random (or more accurately, pseudo-random) numbers.
+Since Go 1.22, **`math/rand/v2`** is the standard package for pseudo-random number generation:
 
-To generate pseudo-random numbers, a computer requires a seed, which introduces entropy into the process. If the same seed value is used on every run, the same sequence of pseudo-random numbers will be produced. To generate a different sequence each time, the seed value must be updated.
+- **Automatically seeded** — no more `rand.Seed(time.Now().UnixNano())` (which was deprecated in Go 1.20).
+- **Concurrency-safe** top-level functions (`rand.IntN`, `rand.Float64`, `rand.N`).
+- **Cleaner naming** — `rand.IntN(n)` returns a value in `[0, n)`.
+- **Go 1.27 addition:** `*rand.Rand` also supports the generic method `r.N(n)` matching the top-level `rand.N` function.
 
-It is common to see the use of `time.Now().Unix()` as a seed because the current time changes constantly and is unpredictable from one program run to another. This makes it a good source of entropy.
+> **Security Note:** For cryptographic randomness (tokens, keys, passwords), always use `crypto/rand`, never `math/rand/v2`.
 
-### Why do we need a seed?
+## Your Task
 
-Since pseudo-random number generators always produce the same sequence from the same seed, using something dynamic like the current time ensures a different sequence on each execution.
+Write a program using `math/rand/v2` that simulates rolling a 6-sided die (returning values from `1` through `6`).
 
-Exercise: Create a program that mimics a dice roll (a 6-face dice)
-
-- A dice roll always returns one number between 1 and 6
-
-Reference:
-[https://pkg.go.dev/math/rand](https://pkg.go.dev/math/rand)
-
+<!-- starter:start -->
 ```go
+// Exercise: Random numbers (math/rand/v2)
+// Create a program that mimics rolling a 6-sided die (values 1 through 6).
+// Tip: Go 1.22+ provides "math/rand/v2" which is automatically seeded — no rand.Seed() needed!
+
 package main
 
 import (
-    "fmt"
-    "math/rand"
-    "time"
+	"fmt"
+	"math/rand/v2"
 )
 
-func main () {
-    // Your code goes here
-
+func main() {
+	// TODO: Roll a 6-sided die using rand.IntN and print the result.
+	_ = rand.IntN
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: Random numbers (math/rand/v2)
+// Mimic rolling a 6-sided die (values 1 through 6).
+
 package main
 
 import (
-    "fmt"
-    "math/rand"
-    "time"
+	"fmt"
+	"math/rand/v2"
 )
 
-func random(min int, max int) int {
-    return rand.Intn(max-min) + min
+func rollDice(sides int) int {
+	// rand.IntN(n) returns a random int in [0, n).
+	return rand.IntN(sides) + 1
 }
 
 func main() {
-    rand.Seed(time.Now().UnixNano())
-    randomNum := random(1, 7)
-    fmt.Printf("Rolled dice: %d\n", randomNum)
+	fmt.Printf("Rolled dice: %d\n", rollDice(6))
 }
 ```
+<!-- solution:end -->
 
 </details>

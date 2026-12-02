@@ -1,33 +1,45 @@
-// Exercise: Socket implementation (server side)
+// Exercise: TCP Server with the net package
+// Listen on TCP :8000, read lines from a connected client, and echo a reply.
 
-// We will use the net library, and create a really basic server
-// Please read the docs before anything!
-// https://pkg.go.dev/net
-// When finished, try to connect with netcat (or telnet, or a client) and see if it works
 package main
 
 import (
-    "fmt"
-    "net"
-    "bufio"
+	"bufio"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"net"
 )
 
 func main() {
-  fmt.Println("Start server")
-// Now make the server listen at the 8000 port (tcp protocol)
-  ln , err := net.Listen("tcp", ":8000")
-  if err != nil {
-    fmt.Println("Some error has happened!")
-  }
+	ln, err := net.Listen("tcp", ":8000")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer ln.Close()
 
-  // Accept the connection
-  conn, err := ln.Accept()
+	fmt.Println("TCP server listening on :8000")
 
-  // Run a loop forever (unless interrupted by signal)
-  for {
-    // Recive a message with the bufio.NewReader(connection).ReadString function
-    message, _ := bufio.NewReader(conn).ReadString('\n')
-    fmt.Print("Message Received:", string(message))
-  }
-  
+	conn, err := ln.Accept()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer conn.Close()
+
+	reader := bufio.NewReader(conn)
+	for {
+		message, err := reader.ReadString('\n')
+		if err != nil {
+			if errors.Is(err, io.EOF) {
+				fmt.Println("Client disconnected")
+				return
+			}
+			log.Fatal(err)
+		}
+		fmt.Print("Message received: ", message)
+		if _, err := fmt.Fprintf(conn, "Echo: %s", message); err != nil {
+			log.Fatal(err)
+		}
+	}
 }

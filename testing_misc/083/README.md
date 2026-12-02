@@ -41,33 +41,87 @@ Look at the main.go file and complete the exercise by:
 
 This exercise introduces you to Go's testing framework and establishes the foundation for writing reliable code.
 
-```go
-
-```
-
-<details>
-<summary> Solution: </summary>
+<!-- starter:start -->
+**`main.go`**
 
 ```go
+// Exercise: Introduction to Testing
+// Implement HelloTest() so it returns "Hello, Test", then complete TestHello in main_test.go.
+// Run `go test -v` in this directory to verify your solution.
+
 package main
 
 import "fmt"
 
-// Testing!! 
-// We will use the go test command and the testing package
-// With go, to unit test your code you must create a file suffixed with "_test.go" where your tests will be
-// For the tests to work, inside the test file the functions will be named TestXXX with signature func (t *testing.T). 
-// if the function calls a failure function such as t.Error or t.Fail, the test is considered to have failed.  
-
-// Exercise: Create a function that returns a string "Hello, Test"
 func HelloTest() string {
-  return "Hello, Test"
+	// TODO: Return "Hello, Test".
+	return ""
 }
 
-// Print the function
 func main() {
-  fmt.Println(HelloTest())
+	fmt.Println(HelloTest())
 }
 ```
+
+**`main_test.go`**
+
+```go
+package main
+
+import "testing"
+
+func TestHello(t *testing.T) {
+	t.Skip("TODO: remove t.Skip and verify HelloTest() returns \"Hello, Test\"")
+
+	have := HelloTest()
+	want := "Hello, Test"
+	if have != want {
+		t.Fatalf("HelloTest() = %q, want %q", have, want)
+	}
+}
+```
+<!-- starter:end -->
+
+<details>
+<summary>Solution:</summary>
+
+<!-- solution:start -->
+**`solution.go`**
+
+```go
+// Exercise: Introduction to Testing
+// Run `go test -v` in this directory to execute the unit test.
+
+package main
+
+import "fmt"
+
+func HelloTest() string {
+	return "Hello, Test"
+}
+
+func main() {
+	fmt.Println(HelloTest())
+}
+```
+
+**`solution_test.go`**
+
+```go
+package main
+
+import "testing"
+
+func TestHello(t *testing.T) {
+	have := HelloTest()
+	want := "Hello, Test"
+
+	if have != want {
+		t.Fatalf("HelloTest() = %q, want %q", have, want)
+	}
+	t.Log("Test passed!")
+}
+```
+<!-- solution:end -->
 
 </details>

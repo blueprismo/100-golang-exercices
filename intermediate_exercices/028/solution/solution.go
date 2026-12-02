@@ -1,23 +1,19 @@
 // Exercise: Functions
-
-// Create a function that sums 2 numbers, then call that function from another function that sums another number.
+// Implement sum(x, y) and call it from secondSum(x, y, z).
 
 package main
 
 import "fmt"
 
-func sum(x int, y int) int {
+func sum(x, y int) int {
 	return x + y
 }
 
-func secondsum(x, y, z int) int {
-	return sum(x,y) + z 
+func secondSum(x, y, z int) int {
+	return sum(x, y) + z
 }
 
-func main () {
-	// Your code goes here
-	var result int
-	result = secondsum(2,3,5)
-
+func main() {
+	result := secondSum(2, 3, 5)
 	fmt.Println(result)
 }

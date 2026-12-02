@@ -1,10 +1,8 @@
-// Exercise: Create a program that shows your name, address and also has some comments in it
-// - Use the fmt package
+// Exercise: Create a program that prints your name and address and includes comments explaining each step.
+// - Use the "fmt" package
 
 package main
 
-// import "fmt"
-
-func main () {
-	// Here goes your code
+func main() {
+	// TODO: Import "fmt" and print your name and address with descriptive comments.
 }

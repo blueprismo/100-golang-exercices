@@ -1,165 +1,114 @@
 # Exercise 90: MongoDB Connection Setup
 
-## Introduction to MongoDB
+## Connecting with MongoDB Go Driver v2
 
-MongoDB is a popular NoSQL document database that stores data in flexible, JSON-like documents. It's designed for scalability, performance, and ease of development with modern applications.
-
-## MongoDB Atlas
-
-MongoDB Atlas is MongoDB's cloud database service offering:
-- **Free Tier**: Perfect for learning and development
-- **Managed Service**: No infrastructure management needed
-- **Global Clusters**: Deploy worldwide
-- **Built-in Security**: Authentication and encryption
-
-## Go MongoDB Driver
-
-The official MongoDB Go driver provides:
-- Native Go API for MongoDB operations
-- Connection pooling and management
-- BSON encoding/decoding
-- Comprehensive error handling
+MongoDB's official Go Driver **v2** (`go.mongodb.org/mongo-driver/v2`) simplifies connection setup:
 
 ```go
-import "go.mongodb.org/mongo-driver/mongo"
-import "go.mongodb.org/mongo-driver/mongo/options"
+client, err := mongo.Connect(options.Client().ApplyURI(uri))
 ```
 
-## Environment Variables
+Notice `mongo.Connect` no longer takes a `context.Context` argument — instead, pass a timeout context to `client.Ping(ctx, nil)` and `client.Disconnect(ctx)`.
 
-Using `.env` files for configuration:
-- Keeps sensitive data out of source code
-- Different environments (dev, staging, prod)
-- Easy configuration management
+### Prerequisites
 
-```go
-import "github.com/joho/godotenv"
+Start a local MongoDB instance (or use a free MongoDB Atlas cluster):
 
-err := godotenv.Load()
-uri := os.Getenv("MONGODB_URI")
+```bash
+docker run -d --name mongo -p 27017:27017 mongo:latest
 ```
 
-## Connection Lifecycle
+Create a `.env` file (or export the variable):
 
-1. **Load Environment**: Read connection string from .env
-2. **Create Client**: Initialize MongoDB client with URI
-3. **Connect**: Establish connection to database
-4. **Use Database**: Perform operations
-5. **Disconnect**: Clean up resources
+```env
+MONGODB_URI=mongodb://localhost:27017
+```
 
 ## Your Task
 
-Look at the main.go file and complete the exercise by:
-1. Installing required packages (mongo-driver and godotenv)
-2. Loading environment variables from .env file
-3. Establishing connection to MongoDB Atlas
-4. Implementing proper connection cleanup
+1. Load `.env` with `godotenv.Load()` and read `MONGODB_URI`.
+2. Connect with `mongo.Connect(options.Client().ApplyURI(uri))`.
+3. Defer `client.Disconnect(ctx)` and verify connectivity with `client.Ping(ctx, nil)`.
 
-This exercise establishes the foundation for database operations in Go applications.
-
+<!-- starter:start -->
 ```go
+// Exercise: MongoDB Connection Setup (mongo-driver/v2)
+// 1. Create a ".env" file with MONGODB_URI=<your connection string>.
+// 2. Load .env with godotenv.Load(), read MONGODB_URI, connect with mongo.Connect,
+//    ping the database with a timeout context, and disconnect via defer.
+
 package main
 
-// In this exercise we will Stablish a connection with mongoDB - Atlas
-// MongoDB is a non relational kind of db, and it's saas has a free tier. Find out more here.
-// https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/
-// You can also use a docker container locally to connect, use whatever option suits you best.
-
-// 1- You need to install these two libraries through the following commands, one is for the mongo driver and the other for a dotenv file
-// go get go.mongodb.org/mongo-driver/mongo
-// go get github.com/joho/godotenv
-// 2- Once installed, create a file named ".env" containing your connection string. Use that env file to connect to the db.
-//    This .env file, will have one variable called "MONGODB_URI=" with the value of your mongodb connection string.
 import (
 	"context"
 	"log"
 	"os"
+	"time"
+
 	"github.com/joho/godotenv"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-func main (){
-	// Load the godotenv library
-	err := 
-
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
-
-	// Create a variable named "uri" containing your MONGODB_URI string connection.
-	uri := os.Getenv()
-	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
-	}
-
-	// Thanks to the dotenv file, you can get the MONGODB_URI from the environment!
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
-	if err != nil {
-		panic(err)
-	}
-
-	defer func() {
-		if err := client.Disconnect(context.TODO()); err != nil {
-			panic(err)
-		}
-	}()
-
-	log.Println("You got connected!")
+func main() {
+	// TODO: Load .env, read os.Getenv("MONGODB_URI"), connect with mongo.Connect,
+	// defer client.Disconnect, and verify connectivity with client.Ping.
+	_, _, _, _, _, _ = context.WithTimeout, time.Second, godotenv.Load, os.Getenv, mongo.Connect, options.Client
+	log.Println("TODO: connect to MongoDB")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: MongoDB Connection Setup (mongo-driver/v2)
+// Establish and verify a connection to MongoDB using a timeout context.
+
 package main
 
-// In this exercise we will Stablish a connection with mongoDB - Atlas
-// MongoDB is a non relational kind of db, and it's saas has a free tier. Find out more here.
-// https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/
-// You can also use a docker container locally to connect, use whatever option suits you best.
-
-// 1- You need to install these two libraries through the following commands, one is for the mongo driver and the other for a dotenv file
-// go get go.mongodb.org/mongo-driver/mongo
-// go get github.com/joho/godotenv
-// 2- Once installed, create a file named ".env" containing your 
 import (
 	"context"
-	//"encoding/json"
-	//"fmt"
 	"log"
 	"os"
+	"time"
+
 	"github.com/joho/godotenv"
-	//"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-func main (){
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
+func main() {
+	_ = godotenv.Load()
 
-	// Create a variable named "uri" containing your MONGODB_URI string connection.
 	uri := os.Getenv("MONGODB_URI")
 	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
-	}
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
-	if err != nil {
-		panic(err)
+		log.Fatal("MONGODB_URI environment variable is required")
 	}
 
+	client, err := mongo.Connect(options.Client().ApplyURI(uri))
+	if err != nil {
+		log.Fatal(err)
+	}
 	defer func() {
-		if err := client.Disconnect(context.TODO()); err != nil {
-			panic(err)
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := client.Disconnect(ctx); err != nil {
+			log.Printf("disconnect error: %v", err)
 		}
 	}()
 
-	log.Println("You got connected!")
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := client.Ping(ctx, nil); err != nil {
+		log.Fatal(err)
+	}
+
+	log.Println("Successfully connected to MongoDB!")
 }
 ```
+<!-- solution:end -->
 
 </details>

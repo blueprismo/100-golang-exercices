@@ -1,98 +1,89 @@
-# 100 exercices to improve with GOLANG
+# 100 Exercises to Improve with Go (Go 1.27)
 
 ## Intro
 
-I hadn't find any good repository with 100 exercices for the GO Programming language, and as It's a beautiful language, I will create it myself :smile: feel free to contribute and use it!
+I couldn't find a single hands-on repository with 100 progressive exercises for Go, and since Go is such a clean, enjoyable language, I decided to build one myself — written both as a runnable codebase and as a GitBook you can read straight through.
 
-The following exercises assume a fairly basic level of object oriented programming, but it is also OK if you don't have it.
+The exercises assume basic familiarity with programming, but you can follow along even if you are completely new to Go.
 
-## Overview
+## Curriculum Overview
 
-My main idea is that the exercices are structured like this:
+| Exercises | Chapter | Highlights |
+| --- | --- | --- |
+| 001–015 | [Basic Exercises](basic_exercices/README.md) | `fmt`, variables, arrays, `for`/`range`, conditionals, input |
+| 016–019 | [File Management](file_management/README.md) | `os.Stat`, `errors.Is`, `os.ReadFile`, `os.WriteFile`, `os.Rename` |
+| 020–031 | [Intermediate Exercises](intermediate_exercices/README.md) | Structs, maps, `math/rand/v2`, pointers & `new(expr)`, slices, functions |
+| 032–044 | [Concurrency](concurrency/README.md) | Goroutines, channels, `select`, timeouts, `sync.WaitGroup.Go` |
+| 045–048 | [Time](time/README.md) | `time.NewTicker`, formatting layouts, arithmetic, comparisons |
+| 049–053 | [JSON](json/README.md) | `encoding/json`, Go 1.27 `encoding/json/v2`, `omitzero`, `map[string]any` |
+| 054–061 | [Context](context/README.md) | `Background`, typed values, immutability, cancellation, deadlines, timeouts |
+| 062–068 | [Interfaces & Generics](interfaces/README.md) | Implicit interfaces, `any`, type assertions, Go 1.27 generic methods, type switches |
+| 069–082 | [HTTP & APIs](http_apis/README.md) | `net` TCP sockets, `net/http` `ServeMux` routing patterns, `atomic.Int64`, Gin |
+| 083–089 | [Testing & Misc](testing_misc/README.md) | Unit tests, table-driven subtests, `b.Loop()` benchmarks, fuzzing, `http.Client`, mutexes |
+| 090–100 | [Database & CRUD API](database/README.md) | MongoDB Go Driver v2, BSON, aggregation pipelines, Fiber v3 CRUD API |
 
-- From 1 to 15   : Basic exercices
-- From 16 to 19  : File management
-- From 20 to 31  : Intermediate exercices
-- From 32 to 44  : Concurrency
-- From 45 to 48  : Time
-- From 49 to 53  : JSON
-- From 54 to 61  : Context
-- From 62 to 68  : Interfaces
-- From 69 to 82  : HTTP & APIs
-- From 83 to 89  : Testing & misc
-- From 90 to 100 : Database (non-relational(mongo)) + CRUD API with Fiber
+## Repository Structure
 
-Each folder will contain one exercise and one solution. There are multiple ways to acheive the same reault, so everything counts.
+Every exercise lives inside its section folder with a compilable starter file (`main.go`), a complete reference solution (`solution/solution.go`), and a GitBook chapter (`README.md`):
 
-```bash
-├── n-th_exercise       # <- exercise number
-│    ├── README.md      # <- exercise description and info + tips (for the book!)
-│    ├── main.go
-│    ├── [.env]
-│    └── solution       # <- solution folder
-│       └── solution.go
-├── go.mod
+```text
+├── <section>/
+│   ├── README.md               # Section overview
+│   └── <NNN>/                  # Exercise number (001–100)
+│       ├── README.md           # Explanation, task, starter & collapsible solution
+│       ├── main.go             # Compilable starter template with TODOs
+│       └── solution/
+│           └── solution.go     # Reference Go 1.27 solution
+├── .gitbook.yaml
+├── SUMMARY.md                  # Full GitBook table of contents
+├── Makefile                    # Convenience targets for build/vet/test/docs
+├── go.mod                      # Go 1.27 module definition
 └── go.sum
 ```
 
 ## Prerequisites
 
-### Git
+### Go 1.27
 
-Git is a distributed version control system that tracks versions of files.
-It is often used to control source code by programmers who are developing software collaboratively, as an example more than 1000 persons could work in a single project simultaneously without interrupting themselves.
+Install Go 1.27+ from the [official Go downloads page](https://go.dev/doc/install).
+If you already have Go 1.21+ installed with `GOTOOLCHAIN=auto` (the default), running `go` commands inside this repository will automatically download the required Go 1.27 toolchain.
 
-If you have never heard about git and you are interested in coding, it is a tool of vital importance for you to know.
+### Git & an Editor
 
-This book text is stored in a git repository, and ideally you should be able to fork the repository so you can execute your code locally and play around.
+- [Download Git](https://git-scm.com/downloads) so you can fork or clone this repository and track your progress.
+- Use any editor or IDE you enjoy (VS Code, Cursor, GoLand, Neovim, etc.).
 
-[Download git](https://git-scm.com/downloads)
+### Concurrency vs. Parallelism
 
-### Github / VCS
+Go is famous for making concurrency approachable with goroutines and channels. As Rob Pike put it:
 
-Github is an online platform to store your code. You can also store your code locally (without need of git) or in any other platform (Gitlab, bitbucket, azure, AWS codecommit, etc.)
+- **Concurrency** is *dealing* with lots of things at once (structuring independent tasks, like switching between eating cake and singing a song).
+- **Parallelism** is *doing* lots of things at once (executing simultaneously across multiple CPU cores, like you eating cake while a friend sings).
 
-While writing code, a version control system is highly advised, so you can have states stored where your code is working as expected, like checkpoints.
+## Getting Started
 
-I personally love github, for it's wide community, the easy user experience and some of the most famous open source repositories are stored in there, like [linux](https://github.com/torvalds/linux), [bitcoin](https://github.com/bitcoin/bitcoin), [kubernetes](https://github.com/kubernetes/kubernetes) and even the [go](https://github.com/golang/go) programming language itself as a mirror.
+1. Fork or clone the repository:
+   ```bash
+   git clone https://github.com/blueprismo/100-golang-exercices.git
+   cd 100-golang-exercices
+   ```
+2. Pick an exercise, open its `README.md` and `main.go`, implement the `// TODO:` items, and run it:
+   ```bash
+   go run ./basic_exercices/001
+   ```
+3. Compare with the reference solution:
+   ```bash
+   go run ./basic_exercices/001/solution
+   ```
+4. For testing exercises (`083`–`087`), run `go test`:
+   ```bash
+   go test -v ./testing_misc/085/solution
+   go test -bench=. -benchmem ./testing_misc/086/solution
+   go test -fuzz=FuzzHex -fuzztime=5s ./testing_misc/087/solution
+   ```
+5. Verify the whole repository at any time:
+   ```bash
+   make check
+   ```
 
-### An IDE of your choice
-
-An [IDE](https://en.wikipedia.org/wiki/Integrated_development_environment) is where you are going to write your code.
-IDEs provide a great variety of features and plugins to help you code smoother, faster, with less errors and more efficiently.
-
-Visual Studio Code is a great free IDE if you are new to programming. But feel free to use whatever you are comfortable with. (You can also write code in the simplest notepad or text editors)
-
-[Download Visual Studio Code](https://code.visualstudio.com/)
-
-### Golang
-
-Golang is a programming language that was designed at Google in 2007 by Robert Griesemer, Rob Pike, and Ken Thompson, and publicly announced in November of 2009.
-
-If there’s one thing most people know about Go, is that it is designed for concurrency. No introduction to Go is complete without a demonstration of its goroutines and channels.
-
-But when people hear the word concurrency they often think of parallelism, a related but quite distinct concept. In programming, concurrency is the composition of independently executing processes, while parallelism is the simultaneous execution of (possibly related) computations. Concurrency is about dealing with lots of things at once. Parallelism is about doing lots of things at once.
-
-#### Parallelism vs. concurrency
-
-To put a simple example of concurrency: imagine you have the task to eat a whole cake and sing a whole song.
-The rule is that you sing and eat simultaneously. You can eat the whole cake, then sing the whole song, or you can eat half a cake, then sing half a song, then do that again, etc.
-
-Following the example, parallelism would be that a friend that knows how to sing joins you in this task, each of you gets a process (e.g: your friend is singing, and you are eating a cake) and you do that at the same time, in parallel.
-
-Parallelism requires hardware with multiple processing units, essentially. In single-core CPU, you may get concurrency but NOT parallelism. Parallelism is a specific kind of concurrency where tasks are really executed simultaneously.
-
-### How do I install golang?
-
-You can install golang [in it's official website](https://go.dev/doc/install)
-
-## How do I start if I want to do the execises?
-
-After all the prerequisites above, fork the [100-golang-exercises](https://github.com/blueprismo/100-golang-exercices/fork) git repository or clone it if you don't have a github account and you'll be ready to go.
-
-## Note
-
-Please notice there are some exercises that are intended to have an execution failure, the important thing here is learning.
-Feel free to contribute, comment, share your solutions and of course have lot of fun!
-
-Thanks a lot
+Have fun, experiment freely, and feel free to contribute!

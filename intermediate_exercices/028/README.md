@@ -27,49 +27,60 @@ func main() {
 
 Create a function that sums 2 numbers, then call that function from another function that sums another number.
 
+<!-- starter:start -->
 ```go
+// Exercise: Functions
+// Implement sum(x, y) to add two integers, and secondSum(x, y, z) to call sum(x, y) and add z.
+// In main, call only secondSum and print the result.
+
 package main
 
 import "fmt"
 
-func sum() int {
-    
+func sum(x, y int) int {
+	// TODO: Return x + y.
+	_, _ = x, y
+	return 0
 }
 
-func secondsum() int {
-    
+func secondSum(x, y, z int) int {
+	// TODO: Call sum(x, y) and add z.
+	_, _, _ = x, y, z
+	return 0
 }
 
-func main () {
-  // Your code goes here
-
+func main() {
+	result := secondSum(2, 3, 5)
+	fmt.Println(result)
 }
-
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
-```golang
+<!-- solution:start -->
+```go
+// Exercise: Functions
+// Implement sum(x, y) and call it from secondSum(x, y, z).
+
 package main
 
 import "fmt"
 
-func sum(x int, y int) int {
-    return x + y
+func sum(x, y int) int {
+	return x + y
 }
 
-func secondsum(x, y, z int) int {
-    return sum(x,y) + z 
+func secondSum(x, y, z int) int {
+	return sum(x, y) + z
 }
 
-func main () {
-    // Your code goes here
-    var result int
-    result = secondsum(2,3,5)
-
-    fmt.Println(result)
+func main() {
+	result := secondSum(2, 3, 5)
+	fmt.Println(result)
 }
 ```
+<!-- solution:end -->
 
 </details>

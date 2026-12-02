@@ -1,25 +1,13 @@
 package main
 
-// Testing!! 
-// In this file we are going to create the beforementioned test function! (read the main.go file first!!)
+import "testing"
 
-import "fmt"
-// Import the "testing" package here
+func TestHello(t *testing.T) {
+	t.Skip("TODO: remove t.Skip and verify HelloTest() returns \"Hello, Test\"")
 
-
-
-// Create the test function called TestHello with the signature (t *testing.T)
-func  {
-	// Inside this function, create 2 variables:
-	// "have" with the value as the function HelloTest()
-	
-	// "want" with the hardcoded string "Hello, Test"
-	
-
-	// conditional: if have != want, raise t.Error() with a message
-	
-	// else print Test passed!
-	
+	have := HelloTest()
+	want := "Hello, Test"
+	if have != want {
+		t.Fatalf("HelloTest() = %q, want %q", have, want)
+	}
 }
-
-// now run the command "go test" in this directory and see what happens :) 

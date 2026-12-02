@@ -1,29 +1,43 @@
+// Exercise: Resilient HTTP Client with the Standard Library
+// Use http.Client with explicit timeouts, request context, and proper response body closing.
+// Note (Go 1.27): HTTP/1 Response.Body.Close now automatically drains small unread bodies
+// to improve TCP connection reuse.
+
 package main
 
-// In this sets of exercises we are going to learn and use Heimdall
-// To install Heimdall we need to run `go get -u github.com/gojek/heimdall/v7`
-// Then import the package with import "github.com/gojek/heimdall/v7/httpclient" 
-
 import (
-  "time"
-  "fmt"
-  "io"
-  "github.com/gojek/heimdall/v7/httpclient"
-  ) 
+	"context"
+	"fmt"
+	"io"
+	"log"
+	"net/http"
+	"time"
+)
 
-// In this first exercise, we are going to make a simple http request to the google.com webpage
-func main () {
-  // Create a new HTTP client with a default timeout
-  timeout := 1000 * time.Millisecond
-  client := httpclient.NewClient(httpclient.WithHTTPTimeout(timeout))
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 
-  // Use the clients GET method to create and execute the request
-  res, err := client.Get("http://google.com", nil)
-  if err != nil{
-  	panic(err)
-  }
+	client := &http.Client{
+		Timeout: 5 * time.Second,
+	}
 
-  // Heimdall returns the standard *http.Response object
-  body, err := io.ReadAll(res.Body)
-  fmt.Println(string(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://go.dev", nil)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf("Status: %s\n", resp.Status)
+	fmt.Printf("Received %d bytes\n", len(body))
 }

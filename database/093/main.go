@@ -1,60 +1,47 @@
-// UNMARSHALL
-// In this exercises, we are going to learn about BSON, a binary serialization format (like JSON) which is used to marshall and unmarshall data ad make remote calls in mongoDB
-// First, we need to import the `go.mongodb.org/mongo-driver/bson` library.
+// Exercise: Document Queries and Unmarshaling
+// Insert a user ("Mary", 50), then query for a user named "John" with FindOne
+// using a keyed bson.D filter and decode the result into a User struct.
+
 package main
 
 import (
 	"context"
 	"log"
 	"os"
+	"time"
+
 	"github.com/joho/godotenv"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
-type User struct{
-	Name string
-	Age  int
+type User struct {
+	Name string `bson:"name"`
+	Age  int    `bson:"age"`
 }
 
-func main (){
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
+func main() {
+	_ = godotenv.Load()
+
 	uri := os.Getenv("MONGODB_URI")
 	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
+		log.Fatal("MONGODB_URI environment variable is required")
 	}
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
+
+	client, err := mongo.Connect(options.Client().ApplyURI(uri))
 	if err != nil {
-		panic(err)
+		log.Fatal(err)
 	}
 	defer func() {
-		if err := client.Disconnect(context.TODO()); err != nil {
-			panic(err)
-		}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = client.Disconnect(ctx)
 	}()
+
 	usersCollection := client.Database("TestCluster").Collection("users")
-	log.Println(usersCollection.Name())
-	
-	// Let's add a second user!
-	created_user := User{"Mary", 50}
-	res , err := usersCollection.InsertOne(context.TODO(), created_user)
-	if err != nil {
-		panic(err)
-	}
-	// We can reference it!
-	log.Println("User with id created:", res.InsertedID)
-	// And now let's find one user named "John" in the database, let's create a search filter with has the "name","John"
-	filter := bson.D{{"name","John"}}
-	// Let's create a return variable of type bson.D
-	
-	// Let's use the FindOne(options).Decode(&result) method and reference the return value in the result variable created above
-	err = 
-	if err != nil {
-		panic(err)
-	}
-	log.Println(result)
+
+	// TODO: Insert User{Name: "Mary", Age: 50}, then FindOne with bson.D{{Key: "name", Value: "John"}} and Decode(&result).
+	_, _ = usersCollection, bson.D{}
+	log.Println("TODO: query and decode a user")
 }

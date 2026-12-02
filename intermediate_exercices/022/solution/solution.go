@@ -1,19 +1,18 @@
-// Exercise: Random
-// Create a program that mimics a dice roll (a 6-face dice)
+// Exercise: Random numbers (math/rand/v2)
+// Mimic rolling a 6-sided die (values 1 through 6).
+
 package main
 
 import (
-    "fmt"
-    "math/rand"
-    "time"
+	"fmt"
+	"math/rand/v2"
 )
 
-func random(min int, max int) int {
-    return rand.Intn(max-min) + min
+func rollDice(sides int) int {
+	// rand.IntN(n) returns a random int in [0, n).
+	return rand.IntN(sides) + 1
 }
 
 func main() {
-    rand.Seed(time.Now().UnixNano())
-    randomNum := random(1, 7)
-    fmt.Printf("Rolled dice: %d\n", randomNum)
+	fmt.Printf("Rolled dice: %d\n", rollDice(6))
 }

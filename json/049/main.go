@@ -1,22 +1,25 @@
-// Exercise: JSON!!
+// Exercise: JSON unmarshaling basics
+// Create a Human struct with exported Name and Description string fields,
+// unmarshal humanJSON into a Human variable (checking the error), and print the result.
 
-// Create a struct "Human", with 2 string attributes: Name and Description
-
-// Find out about the unmarshal function (json decode), and decode the humanJson object into a variable of type Human called "human"
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json"
+	"fmt"
+	"log"
 )
 
 type Human struct {
-  
+	// TODO: Add exported Name and Description string fields.
 }
 
 func main() {
-  humanJson := `{"name": "Rick","description": "has a grandson called Morty"}`
-  
+	humanJSON := `{"name": "Rick", "description": "has a grandson called Morty"}`
 
-  fmt.Println(human.Name + " is old and " + human.Description)
+	var human Human
+	// TODO: Unmarshal humanJSON into &human using json.Unmarshal and handle any error.
+	_, _, _ = humanJSON, &human, json.Unmarshal
+	_ = log.Fatal
+	fmt.Printf("%+v\n", human)
 }

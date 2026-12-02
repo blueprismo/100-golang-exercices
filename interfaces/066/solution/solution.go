@@ -1,23 +1,25 @@
-// Interfaces -  Empty interfaces, bear in mind...
+// Exercise: Type assertions with any
+// You cannot perform arithmetic directly on an "any" value; assert it to its concrete type first.
+//
+// Why `person["age"] + 1` fails to compile:
+//   invalid operation: person["age"] + 1 (mismatched types any and untyped int)
+
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-type human map[string]interface{}
+type human map[string]any
 
-// But there's an important thing to point out when it comes to retrieving and using a value from this map
-// let's say that we want to get the "age" value and increment it by 1.
 func main() {
-	person := make(human)
-	person["name"] = "Alice"
-    person["age"] = 21
-    person["height"] = 167.64
+	person := human{
+		"name":   "Alice",
+		"age":    21,
+		"height": 167.64,
+	}
 
-	// Try to update the person age, the new value will be the existing one plus 1
-	// (When you run the program, see what happens), what's the error it arises?
-	person["age"] = person["age"] + 1
+	// Type assertion extracts the underlying int value.
+	// Note: if the key were not an int, this unchecked assertion would panic (see Exercise 67).
+	person["age"] = person["age"].(int) + 1
 
-    fmt.Printf("%+v", person)
+	fmt.Printf("%+v\n", person)
 }

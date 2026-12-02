@@ -1,19 +1,17 @@
 // Exercise: Write a list of 5 countries to a file
-// Tip: use the "os" package
+// Tip: use os.WriteFile for simple writes, or os.Create for streaming writes.
 
 package main
 
-import "os"
+import (
+	"log"
+	"os"
+)
 
-func main () {
-	// Here goes your code
-  file, err := os.Create("contries.txt")
+func main() {
+	content := "Germany\nFrance\nUSA\nSpain\nUK\n"
 
-  if err != nil {
-    return
-  }
-
-  defer file.Close()
-
-  file.WriteString("Germany\nFrance\nUSA\nSpain\nUK\n")
+	if err := os.WriteFile("countries.txt", []byte(content), 0o644); err != nil {
+		log.Fatal(err)
+	}
 }

@@ -18,36 +18,49 @@ for (init <= end) {
 
 Exercise: With a simple "for" loop, print the numbers from 30 to 50
 
+<!-- starter:start -->
 ```go
+// Exercise: While-style for loop
+// Go has no "while" keyword — use a condition-only for loop instead.
+// Print the numbers from 30 to 50 (inclusive).
+
 package main
 
 import "fmt"
 
-func main () {
-  init := 30
-  end  := 50
-  // Here goes your code
-  
+func main() {
+	current := 30
+	end := 50
+	// TODO: Loop while current <= end, printing and incrementing current.
+	_, _ = current, end
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: While-style for loop
+// Go has no "while" keyword — use a condition-only for loop instead.
+// Print the numbers from 30 to 50 (inclusive).
+
 package main
 
 import "fmt"
 
-func main () {
-  init := 30
-  end := 50
-  
-  for (init <= end) {
-    fmt.Println(init)
-    init++
-  }
+func main() {
+	current := 30
+	end := 50
+
+	for current <= end {
+		fmt.Println(current)
+		current++
+	}
 }
 ```
+<!-- solution:end -->
 
 </details>

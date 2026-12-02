@@ -1,17 +1,15 @@
 package main
 
-// import the "testing" library
 import (
-    "testing"
-    "math/rand"
+	"math/rand/v2"
+	"testing"
 )
 
-// Here, create a function named BenchmarkXxxxxxx with the signature (b *testing.B)
-func BenchmarkRandInt (b *testing.B){
-    // make a for loop from 0 to b.N 
-    for i := 0; i < b.N ; i++{
-        rand.Int()
-    }
-} 
-// Now run go test -bench . /path/to/this/file
-// and see what happens!
+// BenchmarkRandInt uses Go 1.24+'s b.Loop(), which handles timer reset automatically
+// and prevents the compiler from optimizing away the benchmarked call.
+// Run with: go test -bench=. -benchmem
+func BenchmarkRandInt(b *testing.B) {
+	for b.Loop() {
+		rand.Int()
+	}
+}

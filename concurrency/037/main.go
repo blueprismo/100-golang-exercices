@@ -1,15 +1,12 @@
-// Exercise: Channels directions (only read/rx)
-
-// Make a goroutine with a channel for only receive data.
-// The function should be called "receive" and the receive-only channel should be it's 1st and only argument
-// Sending data from that channel is prohibited / will cause compiler errors
-// Feed some string into that channel.
-
+// Exercise: Channel directions (receive-only)
+// Create a function receive(c <-chan string) that can only receive from c.
+// Feed a string into a buffered channel and pass it to receive.
 
 package main
 
 import "fmt"
 
-func main () {
-	
+func main() {
+	// TODO: Define receive(c <-chan string), send a string into a channel, and call receive(c).
+	fmt.Println("TODO")
 }

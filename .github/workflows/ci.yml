@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    name: Build, Vet, Test & Docs Check (Go 1.27)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go 1.27
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check gofmt
+        run: make fmt-check
+
+      - name: Build all packages
+        run: go build ./...
+
+      - name: Run go vet
+        run: go vet ./...
+
+      - name: Run unit tests with race detector
+        run: go test -race -v ./testing_misc/...
+
+      - name: Run benchmark smoke check
+        run: go test -bench=. -benchtime=10ms ./testing_misc/086/solution
+
+      - name: Verify GitBook SUMMARY.md links and README sync
+        run: go run scripts/sync_readmes.go -check

@@ -1,41 +1,39 @@
-// Exercise: JSON!!
-
-// Create a struct called "Dimensions" with 2 string attributes: Height and Weight
-// Create a struct "Human", with 2 string attributes: Name and Description and one called "Dimensions" of type Dimensions
-// Now in the json object we are going to have a nested object
-// Print out the values ONLY of that nested object
-
+// Exercise: Nested JSON objects
+// Unmarshal nested JSON objects into nested Go structs.
 
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json"
+	"fmt"
+	"log"
 )
 
-type Human struct {
-  Name string
-  Description string
-  Dimensions Dimensions
+type Dimensions struct {
+	Height string `json:"height"`
+	Weight string `json:"weight"`
 }
 
-type Dimensions struct {
-  Height string
-  Weight string
+type Human struct {
+	Name        string     `json:"name"`
+	Description string     `json:"description"`
+	Dimensions  Dimensions `json:"dimensions"`
 }
 
 func main() {
-  humanJson := `{"name": "Rick",
-                  "description": "has a grandson called Morty",
-                  "dimensions": { 
-                    "height": "1.80m",
-                    "weight": "50kg"
-                  }
-                }`
+	humanJSON := `{
+		"name": "Rick",
+		"description": "has a grandson called Morty",
+		"dimensions": {
+			"height": "1.80m",
+			"weight": "50kg"
+		}
+	}`
 
-  var human Human
-  json.Unmarshal([]byte(humanJson),&human)
+	var human Human
+	if err := json.Unmarshal([]byte(humanJSON), &human); err != nil {
+		log.Fatal(err)
+	}
 
-  fmt.Println(human.Dimensions.Height + " is Ricks height and his weight is about " + human.Dimensions.Weight)
-  
+	fmt.Printf("Rick's height is %s and his weight is %s\n", human.Dimensions.Height, human.Dimensions.Weight)
 }

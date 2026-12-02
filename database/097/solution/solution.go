@@ -1,67 +1,93 @@
-// REST API - CRUD operations
-// In this exercises, we are going to create an API with the gofiber library.
-// https://github.com/gofiber/fiber
-// You need to go to the root of this repository and run `go get -u github.com/gofiber/fiber/v2`
+// Exercise: API Data Retrieval with Path Parameters (Fiber v3 + MongoDB v2)
+// Reuse a single MongoDB client across requests and pass c.Context() to queries.
+
 package main
 
 import (
 	"context"
+	"errors"
 	"log"
 	"os"
+	"time"
 
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 	"github.com/joho/godotenv"
-	"go.mongodb.org/mongo-driver/mongo"
-	"go.mongodb.org/mongo-driver/mongo/options"
+	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 type User struct {
-	Age  int    `json:"age"`
-	Name string `json:"name"`
+	Name string `json:"name" bson:"name"`
+	Age  int    `json:"age" bson:"age"`
 }
 
-func initDB() *mongo.Database {
-	// MongoDB connection setup
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Could not load .env file")
-	}
-	uri := os.Getenv("MONGODB_URI")
-	if uri == "" {
-		log.Fatal("You must set your 'MONGODB_URI' environmental variable. See\n\t https://www.mongodb.com/docs/drivers/go/current/usage-examples/#environment-variable")
-	}
-	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
-	if err != nil {
-		panic(err)
-	}
-	defer func() {
-		if err := client.Disconnect(context.TODO()); err != nil {
-			panic(err)
-		}
-	}()
-	return client.Database("TestCluster")
+type APIResponse struct {
+	Status  int    `json:"status"`
+	Message string `json:"message"`
+	Data    any    `json:"data,omitzero"`
 }
 
-// Create a simple function to return some string to the fiber context
-// this function signature will be [func helloWorld(c *fiber.Ctx) error]
-// inside you will call the Send() method in that context, with the string "Hello World!" as it's only argument.
-func helloWorld(c *fiber.Ctx) error {
+type UserAPI struct {
+	users *mongo.Collection
+}
+
+func (api *UserAPI) helloWorld(c fiber.Ctx) error {
 	return c.SendString("Hello, World!")
 }
 
-// Create a function setUP routes with a signature like func setupRoutes(a *fiber.App)
-// inside this function use a.GET to the root path, and the helloWorld function we created above
-func setupRoutes(app *fiber.App) {
-	app.Get("/", helloWorld)
+func (api *UserAPI) getUser(c fiber.Ctx) error {
+	name := c.Params("name")
+	filter := bson.D{{Key: "name", Value: name}}
+
+	var user User
+	err := api.users.FindOne(c.Context(), filter).Decode(&user)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return c.Status(fiber.StatusNotFound).JSON(APIResponse{
+			Status:  fiber.StatusNotFound,
+			Message: "user not found",
+		})
+	}
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(APIResponse{
+			Status:  fiber.StatusInternalServerError,
+			Message: err.Error(),
+		})
+	}
+
+	return c.Status(fiber.StatusOK).JSON(APIResponse{
+		Status:  fiber.StatusOK,
+		Message: "success",
+		Data:    user,
+	})
 }
 
-// main
+func connectDB() (*mongo.Client, *mongo.Collection) {
+	_ = godotenv.Load()
+	uri := os.Getenv("MONGODB_URI")
+	if uri == "" {
+		log.Fatal("MONGODB_URI environment variable is required")
+	}
+
+	client, err := mongo.Connect(options.Client().ApplyURI(uri))
+	if err != nil {
+		log.Fatal(err)
+	}
+	return client, client.Database("TestCluster").Collection("users")
+}
+
 func main() {
-	// Fiber
-	// Create a new App with fiber.New()
+	client, users := connectDB()
+	defer func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = client.Disconnect(ctx)
+	}()
+
+	api := &UserAPI{users: users}
 	app := fiber.New()
-	// Add the routes to the app we created above (right now we only have 1 route)
-	setupRoutes(app)
-	// Listen to port 3000
-	app.Listen(":3000")
+	app.Get("/", api.helloWorld)
+	app.Get("/user/:name", api.getUser)
+
+	log.Fatal(app.Listen(":3000"))
 }

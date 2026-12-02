@@ -27,49 +27,54 @@ Exercise: Print some verbs with their corresponding letter
 
 - Format verbs are followed by a '%' character.
 
+<!-- starter:start -->
 ```go
+// Exercise: Format verbs
+// Print the variables below using fmt.Printf with the appropriate format verbs.
+// Example: fmt.Printf("Hello, my name is %s\n", name)
+// Reference: https://pkg.go.dev/fmt#hdr-Printing
+
 package main
 
 import "fmt"
 
-func main () {
-  var name string
-  var age int64
-  var legal bool
-  var weight float32
+func main() {
+	name := "Anna"
+	age := int64(20)
+	legal := true
+	weight := float32(70.12)
 
-  name = "Anna"
-  age  = 29
-  legal = false
-  weight = 70.12
-
-  // Here goes your code
-  fmt.Printf("My name is __, I am __ years old and it's __ that I can drive a car, my pet weights __ kilograms", , , , )
+	// TODO: Print name (%s), age (%d), legal (%t), and weight (%.2f) with fmt.Printf.
+	_, _, _, _ = name, age, legal, weight
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: Format verbs
+// Reference: https://pkg.go.dev/fmt#hdr-Printing
+
 package main
 
 import "fmt"
 
-func main () {
-  // Here goes your code
-  var name string
-  var age	int64
-  var legal bool
-  var weight float32
+func main() {
+	name := "Anna"
+	age := int64(20)
+	legal := true
+	weight := float32(70.12)
 
-  name = "Anna"
-  age  = 20
-  legal = true
-  weight = 70.12
-
-  fmt.Printf("My name is %s, I am %d years old and it's %t that I can drive a car, my pet weights %f kilograms",name, age, legal, weight)
+	fmt.Printf(
+		"My name is %s, I am %d years old, it is %t that I can drive a car, and my pet weighs %.2f kilograms.\n",
+		name, age, legal, weight,
+	)
 }
 ```
+<!-- solution:end -->
 
 </details>

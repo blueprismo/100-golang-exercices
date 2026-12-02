@@ -1,23 +1,21 @@
-// Interfaces -  Empty interfaces, bear in mind...
+// Exercise: Type assertions with any
+// Values retrieved from map[string]any have static type any, so you cannot write:
+//   person["age"] = person["age"] + 1   // compile error: mismatched types any and untyped int
+// Use a type assertion to extract person["age"] as an int and increment it by 1.
+
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-type human map[string]interface{}
+type human map[string]any
 
-// But there's an important thing to point out when it comes to retrieving and using a value from this map
-// let's say that we want to get the "age" value and increment it by 1.
 func main() {
-	person := make(human)
-	person["name"] = "Alice"
-    person["age"] = 21
-    person["height"] = 167.64
+	person := human{
+		"name":   "Alice",
+		"age":    21,
+		"height": 167.64,
+	}
 
-	// Try to update the person age, the new value will be the existing one plus 1
-	// (When you run the program, see what happens), what's the error it arises?
-	person["age"] = 
-
-    fmt.Printf("%+v", person)
+	// TODO: Assert person["age"] to int and store age + 1 back into person["age"].
+	fmt.Printf("%+v\n", person)
 }

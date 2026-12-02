@@ -1,25 +1,35 @@
-// Exercise: Set up a simple HTTP Server
-
-// We will use the net/http library
-// https://pkg.go.dev/net/http
-
-// Like with ExpressJS, we will make a web server, and the web server will serve the "/bar" route
-// and the response should be "Hello, /var". BUT don't hardcode the URI!
-// Changing the http.HandleFunc 1st variable (the URI), the message served should also change.
-// Example: If I set my webserver at /newpath, my response will be "Hello, /newpath"
+// Exercise: Dynamic HTTP routes
+// Echo the request path dynamically and extract path parameters with Go 1.22+ ServeMux patterns.
 
 package main
 
-import "net/http"
-import "fmt"
-import "html"
-import "log"
+import (
+	"fmt"
+	"html"
+	"log"
+	"net/http"
+	"time"
+)
 
 func main() {
+	mux := http.NewServeMux()
 
-  http.HandleFunc("/bar", func(w http.ResponseWriter, r *http.Request) {
-	  fmt.Fprintf(w, "Hello, %q", html.EscapeString(r.URL.Path))
-  })
+	mux.HandleFunc("GET /bar", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "Hello, %q\n", html.EscapeString(r.URL.Path))
+	})
 
-  log.Fatal(http.ListenAndServe(":8080", nil))
+	// Go 1.22+ enhanced routing supports named wildcards directly in the standard library:
+	mux.HandleFunc("GET /hello/{name}", func(w http.ResponseWriter, r *http.Request) {
+		name := html.EscapeString(r.PathValue("name"))
+		fmt.Fprintf(w, "Hello, %s!\n", name)
+	})
+
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	log.Println("Listening on http://localhost:8080")
+	log.Fatal(srv.ListenAndServe())
 }

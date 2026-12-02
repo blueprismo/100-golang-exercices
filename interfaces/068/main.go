@@ -1,29 +1,19 @@
-// Interfaces -  Empty interfaces, SWITCH
+// Exercise: Type switches
+// Implement do(i any) using a type switch `switch v := i.(type)` to handle:
+// - int: print twice the value
+// - string: print its byte length
+// - default: print its type with %T
+
 package main
 
 import "fmt"
 
-// Create a function called do, the only argument it will have will be an empty interface
-// Inside that function, create a switch case and use the type assertion to get the interface's type!
-// Our goal here is to evaluate the type and proceed according to it.
-
-func  {
-	// Switch statement, use type assertion to get the type (type keyword!) (("i.(type)""))
-	switch {
-		// for integers, print the integer value
-		case int:
-			
-		// for strings, print the length of the string
-		case string:
-			
-		// As default, print something about the type that reaches this zone!
-		default:
-		
-	}
+func do(i any) {
+	// TODO: Implement a type switch on i.(type).
+	fmt.Printf("TODO: %v\n", i)
 }
 
 func main() {
-	// call the do function with 3 different types :) 
 	do(21)
 	do("hello")
 	do(true)

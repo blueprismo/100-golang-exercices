@@ -71,47 +71,61 @@ Exercise:
 - If the number is inbetween print: perfect
 - If the number is above 30 print : so hot
 
+<!-- starter:start -->
 ```go
-// Use if and a else if!
+// Exercise: Conditionals
+// Read a number from standard input and check if it is between 20 and 30 (inclusive):
+// - Below 20: print "Too cold!"
+// - Between 20 and 30 (inclusive): print "Perfect!"
+// - Above 30: print "So hot!"
+
 package main
 
 import "fmt"
 
-func main () {
-  var number int
-  fmt.Scanln(&number)
+func main() {
+	fmt.Print("Give me a number: ")
+	var number int
+	fmt.Scanln(&number)
 
-  if (number < 20){
-    fmt.Println("Too cold!")
-  } else if (number > 20 && number < 30) {
-    fmt.Println("perfect")
-  } else {
-    fmt.Println("so hot!")
-  }
+	// TODO: Check number with if / else if / else.
+	_ = number
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: Conditionals
+// Read a number from standard input and check if it is between 20 and 30 (inclusive):
+// - Below 20: print "Too cold!"
+// - Between 20 and 30 (inclusive): print "Perfect!"
+// - Above 30: print "So hot!"
+
 package main
 
 import "fmt"
 
-func main () {
-  var number int
-  fmt.Scanln(&number)
+func main() {
+	fmt.Print("Give me a number: ")
+	var number int
+	if _, err := fmt.Scanln(&number); err != nil {
+		fmt.Println("Invalid number:", err)
+		return
+	}
 
-  if (number < 20){
-    fmt.Println("Too cold!")
-  } else if (number > 20 && number < 30) {
-    fmt.Println("perfect")
-  } else {
-    fmt.Println("so hot!")
-  }
-
+	if number < 20 {
+		fmt.Println("Too cold!")
+	} else if number >= 20 && number <= 30 {
+		fmt.Println("Perfect!")
+	} else {
+		fmt.Println("So hot!")
+	}
 }
 ```
+<!-- solution:end -->
 
 </details>

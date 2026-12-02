@@ -1,31 +1,36 @@
-// Exercise: Create an API
+// Exercise: Creating a JSON API with net/http
+// Define an Animal struct (Name, Type), create a handler that sets Content-Type: application/json
+// and encodes a slice of 3 animals to the ResponseWriter, and serve it on :8080.
+
 package main
 
 import (
-  "encoding/json"
-  "net/http"
-  "log"
+	"encoding/json/v2"
+	"log"
+	"net/http"
+	"time"
 )
-// Let's create a struct 'Animal' with a variable 'Name' and another called 'Type' both type string
+
 type Animal struct {
-  Name  string `json:"Name"`
-  Type  string `json:"Type"`
+	Name string `json:"name"`
+	Type string `json:"type"`
 }
 
-// Then, let's create a handler function ((a normal function, which then we will wrap :) ))
-func AnimalsHandler(w http.ResponseWriter, r *http.Request) {
-  // Create an array of 3 animals called "animals" and put 3 animals in there with it's name and type:
-  
-  // use the json NewEncoder() function, to encode the animals array within the responsewriter element
-  
+func animalsHandler(w http.ResponseWriter, r *http.Request) {
+	// TODO: Set Content-Type header to "application/json" and write JSON-encoded animals using json.MarshalWrite.
+	_, _ = w, json.MarshalWrite
 }
 
-func main() {  
-  // Register the handler into the defaultservemux (remember which function was used!) at the root path "/"
-  
-  // Start the server with the DefaultServeMux!
-  server := http.ListenAndServe(":8080", )
-  if (server != nil){
-    log.Print("Cannot start sever")
-  }
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /", animalsHandler)
+
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	log.Println("Listening on http://localhost:8080")
+	log.Fatal(srv.ListenAndServe())
 }

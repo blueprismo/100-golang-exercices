@@ -35,53 +35,66 @@ Create and use a custom ServeMux instead of the DefaultServeMux:
 
 This gives you explicit control over HTTP routing.
 
+<!-- starter:start -->
 ```go
+// Exercise: Understanding ServeMux
+// Create your own http.ServeMux with http.NewServeMux(), register customHandler on "/",
+// and start an HTTP server using your ServeMux instead of the global DefaultServeMux.
 
-```
-
-<details>
-<summary> Solution: </summary>
-
-```go
-// Exercise: Let's talk about ServeMux!
 package main
 
-import "net/http"
-import "log"
+import (
+	"fmt"
+	"log"
+	"net/http"
+)
 
-// In this exercise I want you to talk about serveMux, arm yourself with documentation first please!
-// In a nutshell, servemux is an http request multiplexer (https://pkg.go.dev/net/http#ServeMux)
-// In the last exercise, notice that we passed the 'nil' value to the .ListenAndServe() function. When a nil value is passed, the DefaultServeMux value is gathered.
-
-// Let's supose we have the previous handler function:
-func customHandler (w http.ResponseWriter, r *http.Request){
-  w.Write([]byte("Hello from customHandler!"))
+func customHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "Hello from customHandler!")
 }
 
-func main() {  
-  // Create a ServeMux variable called 'mux'
-  // And assign it the value of a new servemux
-
-
-  //Use the HandleFunc() function, as the 1st argument you will have to put the root path "/" and the 2nd argument will be the customHandler function
-  
-
-  // Start the server with ListenAndServe() function, and as the second parameter use the "mux" servemux you have created!
-  server := 
-  if (server != nil){
-    log.Print("Cannot start sever")
-  }
-}
-
-  //Use the HandleFunc() function, as the 1st argument you will have to put the root path "/" and the 2nd argument will be the customHandler function
-  mux.HandleFunc("/", customHandler)
-
-  // Start the server with ListenAndServe() function, and as the second parameter use the "mux" servemux you have created!
-  server := http.ListenAndServe(":8080", mux)
-  if (server != nil){
-    log.Print("Cannot start sever")
-  }
+func main() {
+	// TODO: Create mux := http.NewServeMux(), register "/" -> customHandler, and serve on ":8080".
+	_, _, _ = customHandler, http.NewServeMux, log.Fatal
 }
 ```
+<!-- starter:end -->
+
+<details>
+<summary>Solution:</summary>
+
+<!-- solution:start -->
+```go
+// Exercise: Understanding ServeMux
+// Always prefer an explicit http.NewServeMux() over the global http.DefaultServeMux.
+
+package main
+
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"time"
+)
+
+func customHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "Hello from customHandler!")
+}
+
+func main() {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", customHandler)
+
+	srv := &http.Server{
+		Addr:              ":8080",
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	log.Println("Listening on http://localhost:8080")
+	log.Fatal(srv.ListenAndServe())
+}
+```
+<!-- solution:end -->
 
 </details>

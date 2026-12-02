@@ -1,108 +1,99 @@
-# Exercise 44: Range Over Unbuffered Channels
+# Exercise 44: Multiple Goroutines with `sync.WaitGroup.Go`
 
-## Range with Unbuffered Channels
+## Coordinating Multiple Goroutines
 
-This exercise explores using `range` with unbuffered channels and goroutines producing data in real-time. Unlike buffered channels, unbuffered channels require a goroutine to be actively sending data.
+Instead of guessing how long to `time.Sleep`, use `sync.WaitGroup` to wait until all goroutines finish.
 
-## Unbuffered vs Buffered Channels
+Since **Go 1.25**, `wg.Go(fn)` launches a goroutine, increments the counter, and calls `Done()` automatically when `fn` returns — eliminating the classic `wg.Add(1)` / `defer wg.Done()` boilerplate:
 
-**Buffered channels** (previous exercise):
-- Can hold multiple values before blocking
-- Must be closed before using `range`
-- Values are stored in the buffer
+```go
+var wg sync.WaitGroup
+wg.Go(numbers)
+wg.Go(letters)
+wg.Wait()
+```
 
-**Unbuffered channels** (this exercise):
-- Block on send until receiver is ready
-- Block on receive until sender is ready
-- Perfect for real-time data streaming
-- Don't need to be closed for `range` (but goroutine must keep sending)
-
-## Real-Time Data Streaming
-
-When using `range` with unbuffered channels:
-- The goroutine continuously produces data
-- `range` blocks waiting for each new value
-- Data flows in real-time as it's produced
-- The loop continues until the channel is closed or the goroutine stops
-
-## Key Concepts
-
-1. **Unbuffered channel**: Synchronous communication, no buffer
-2. **Goroutine producer**: Continuously sends data in a loop
-3. **Range consumer**: Receives data as it's produced
-4. **Real-time processing**: Data flows immediately without buffering
+> **Go 1.27 Concurrency Debugging:** Go 1.27 makes the **`goroutineleak`** profile generally available (`runtime/pprof` and `/debug/pprof/goroutineleak`) to detect goroutines permanently blocked on unreachable channels or mutexes. For deterministic unit testing of concurrent/timed code, also explore `testing/synctest` (with `synctest.Sleep` in Go 1.27).
 
 ## Your Task
 
-Create a goroutine that:
-1. Has an infinite loop that sends the current second to a channel
-2. Waits one second between each send
-3. Use `range` in main to receive and print each second value
-4. Observe how data flows in real-time from the goroutine
+1. Implement `numbers()` to print `0` through `9`, pausing 200ms between each value.
+2. Implement `letters()` to print `'a'` through `'j'`, pausing 200ms between each value.
+3. Launch both concurrently with `wg.Go` and wait for both to complete with `wg.Wait()`.
 
-## Expected Behavior
-
-You should see the current second value printed continuously, updating every second. This demonstrates real-time data streaming with unbuffered channels.
-
+<!-- starter:start -->
 ```go
-// Exercise: Channels - Range (unbuffered)
-
-// In this exercise we will use the range keyword to iterate over a UNbuffered (sync) channel.
-// Create a unbuffered channel (type int)
-// Create a goroutine that:
-// Has an infinite loop -> prints the current second and waits for a second
-// Use the range iterator in the main function to see each second
+// Exercise: Multiple Goroutines (Concurrency Recap)
+// Create two functions:
+// - numbers(): prints 0..9, waiting 200ms between each number.
+// - letters(): prints 'a'..'j', waiting 200ms between each letter.
+// Run both concurrently using sync.WaitGroup.Go (Go 1.25+) and wait for both to finish.
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"sync"
+	"time"
+)
 
-func second(c chan int){
-	
+func numbers() {
+	// TODO: Print 0..9 with a 200ms pause between iterations.
+	_ = time.Millisecond
 }
 
-func main () {
-	var c chan int = make(chan int)
-	go second(c)
-	
-	
+func letters() {
+	// TODO: Print 'a'..'j' with a 200ms pause between iterations.
+}
+
+func main() {
+	var wg sync.WaitGroup
+	// TODO: Launch numbers and letters concurrently with wg.Go and call wg.Wait().
+	_, _, _ = &wg, numbers, letters
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: Channels - Range (unbuffered)
-
-// In this exercise we will use the range keyword to iterate over a UNbuffered (sync) channel.
-// Create a unbuffered channel (type int)
-// Create a goroutine that:
-// Has an infinite loop -> prints the current second and waits for a second
-// Use the range iterator in the main function to see each second
+// Exercise: Multiple Goroutines (Concurrency Recap)
+// Run two goroutines concurrently and synchronize completion with sync.WaitGroup.Go (Go 1.25+).
 
 package main
 
-import "fmt"
-import "time"
+import (
+	"fmt"
+	"sync"
+	"time"
+)
 
-func second(c chan int){
-	for {
-		c <- time.Now().Second()
-		time.Sleep(time.Second)
+func numbers() {
+	for i := range 10 {
+		fmt.Printf("%d ", i)
+		time.Sleep(200 * time.Millisecond)
 	}
 }
 
-func main () {
-	var c chan int = make(chan int)
-
-	go second(c)
-	
-	for element := range c {
-		fmt.Println(element)
+func letters() {
+	for i := range 10 {
+		fmt.Printf("%c ", 'a'+i)
+		time.Sleep(200 * time.Millisecond)
 	}
+}
+
+func main() {
+	var wg sync.WaitGroup
+	wg.Go(numbers)
+	wg.Go(letters)
+	wg.Wait()
+
+	fmt.Println("\nmain finished")
 }
 ```
+<!-- solution:end -->
 
 </details>

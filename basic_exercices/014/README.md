@@ -60,37 +60,50 @@ Exercise: Using only the fmt package, ask a user for it's name and then for it's
 - Store it in 2 variables called "name" and "surname"
 - After user has entered the data, print it to the standard output
 
+<!-- starter:start -->
 ```go
+// Exercise: User input
+// Using the fmt package, ask the user for their name and surname,
+// store them in two variables called "name" and "surname", and print them out.
+// Tip: https://pkg.go.dev/fmt#hdr-Scanning
+
 package main
 
 import "fmt"
 
-func main () {
-	var name, surname string
-	// Here goes your code
-	
+func main() {
+	// TODO: Read name and surname using fmt.Scanln and print them with fmt.Printf.
+	fmt.Println("TODO")
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
+// Exercise: User input
+// Using the fmt package, ask the user for their name and surname,
+// store them in two variables called "name" and "surname", and print them out.
+// Tip: https://pkg.go.dev/fmt#hdr-Scanning
+
 package main
 
 import "fmt"
 
-func main () {
+func main() {
 	var name, surname string
-	// Here goes your code
-	fmt.Println("Please enter your name")
+
+	fmt.Print("Please enter your name: ")
 	fmt.Scanln(&name)
-	fmt.Println("Please enter your surname")
+
+	fmt.Print("Please enter your surname: ")
 	fmt.Scanln(&surname)
 
-	fmt.Printf("Your name is: " + name + " " + surname)
+	fmt.Printf("Your name is: %s %s\n", name, surname)
 }
-
 ```
+<!-- solution:end -->
 
 </details>

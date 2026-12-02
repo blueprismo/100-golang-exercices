@@ -63,48 +63,58 @@ Look at the main_test.go file and complete the exercise by:
 
 This exercise demonstrates how fuzz testing can automatically discover bugs in data processing functions like encoding/decoding operations.
 
-```go
-
-```
-
-<details>
-<summary> Solution: </summary>
-
+<!-- starter:start -->
 ```go
 package main
 
-// import the "testing" library
 import (
-    "testing"
-    "encoding/hex"
-    "bytes"
+	"bytes"
+	"encoding/hex"
+	"testing"
 )
 
-// Again, like the Test or Benchmark signature, go also accepts Fuzzing (https://en.wikipedia.org/wiki/Fuzzing)
-// The syntax of the Fuzzer function  name will be FuzzXxxxxx and the signature (f *testing.F)
-// Create a fuzzer function named FuzzHex
+// Exercise: Fuzz Testing
+// Seed FuzzHex with sample byte slices via f.Add(seed), then verify in f.Fuzz
+// that hex.DecodeString(hex.EncodeToString(in)) always round-trips back to in.
+// Run with: go test -fuzz=FuzzHex -fuzztime=5s
 func FuzzHex(f *testing.F) {
-    // now we will seed the fuzzer with the function *f.Add() and the seed as the parameter
-    for _, seed := range [][]byte{{}, {0}, {9}, {0xa}, {0xf}, {1, 2, 3, 4}} {
-      //here!
-      f.Add(seed)
-    }
-
-    // now we will call the *f.Fuzz() function, this is considered the target. 
-    // documentation: A fuzz target must accept a *T parameter, followed by one or more parameters for random inputs. 
-    f.Fuzz(func(t *testing.T, in []byte) {
-      // here we will use enc (hex.EncodeToString(in))
-      enc := hex.EncodeToString(in)
-      // and here out := hex.DecodeString(enc)
-      out, err := hex.DecodeString(enc)
-      if err != nil {
-        t.Fatalf("%v: decode: %v", in, err)
-      }
-      if !bytes.Equal(in, out) {
-        t.Fatalf("%v: not equal after round trip: %v", in, out)
-      }
-    })
+	f.Skip("TODO: remove f.Skip, add seed inputs with f.Add, and implement the f.Fuzz target")
+	_, _, _ = bytes.Equal, hex.EncodeToString, hex.DecodeString
 }
 ```
+<!-- starter:end -->
+
+<details>
+<summary>Solution:</summary>
+
+<!-- solution:start -->
+```go
+package main
+
+import (
+	"bytes"
+	"encoding/hex"
+	"testing"
+)
+
+// Run with: go test -fuzz=FuzzHex -fuzztime=5s
+func FuzzHex(f *testing.F) {
+	for _, seed := range [][]byte{{}, {0}, {9}, {0xa}, {0xf}, {1, 2, 3, 4}} {
+		f.Add(seed)
+	}
+
+	f.Fuzz(func(t *testing.T, in []byte) {
+		enc := hex.EncodeToString(in)
+		out, err := hex.DecodeString(enc)
+		if err != nil {
+			t.Fatalf("%x: decode failed: %v", in, err)
+		}
+		if !bytes.Equal(in, out) {
+			t.Fatalf("%x: not equal after round trip: %x", in, out)
+		}
+	})
+}
+```
+<!-- solution:end -->
 
 </details>

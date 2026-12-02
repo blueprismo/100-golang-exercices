@@ -1,29 +1,19 @@
-// Exercise: Socket implementation (server side)
+// Exercise: TCP Server with the net package
+// Listen on TCP port :8000, accept a connection, read newline-delimited messages,
+// print them, and echo a confirmation back to the client.
+// Docs: https://pkg.go.dev/net
 
-// We will use the net library, and create a really basic server
-// Please read the docs before anything!
-// https://pkg.go.dev/net
-// When finished, try to connect with netcat (or telnet, or a client) and see if it works
 package main
 
 import (
-    "fmt"
-    "net"
-    "bufio"
+	"bufio"
+	"fmt"
+	"log"
+	"net"
 )
 
 func main() {
-  fmt.Println("Start server")
-  // Now make the server listen at the 8000 port (tcp protocol)
-  
-  // Accept the connection
-  
-
-  // Run a loop forever (unless interrupted by signal)
-  for {
-    // Recive a message with the bufio.NewReader(connection).ReadString function
-    
-    fmt.Print("Message Received:", string(message))
-  }
-  
+	fmt.Println("Starting TCP server on :8000...")
+	// TODO: Call net.Listen("tcp", ":8000"), accept a connection, and read lines with bufio.NewReader(conn).ReadString('\n').
+	_, _, _ = net.Listen, bufio.NewReader, log.Fatal
 }

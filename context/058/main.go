@@ -1,26 +1,29 @@
-// Contexts - Chaining contexts, mutable or immutable?
+// Exercise: Contexts - Immutability
+// Verify that overriding a value in a child context leaves the parent context unchanged.
+
 package main
 
 import (
-	"context" 
+	"context"
 	"fmt"
 )
 
+type ctxKey string
+
+const nameKey ctxKey = "name"
+
 func doAnother(ctx context.Context) {
-	fmt.Println("doSomething: Name's value is", ctx.Value("Name"))
+	fmt.Println("doAnother: name is", ctx.Value(nameKey))
 }
 
-// Modify the doSomething function
 func doSomething(ctx context.Context) {
-	fmt.Println("doSomething: Name's value is", ctx.Value("Name"))
-	anotherCtx := context.WithValue(ctx,"Name","Mary")
+	fmt.Println("doSomething (before): name is", ctx.Value(nameKey))
+	anotherCtx := context.WithValue(ctx, nameKey, "Mary")
 	doAnother(anotherCtx)
-	// Add another print statement to show the ctx.Value for your key again, does it change?
-	
+	// TODO: Print ctx.Value(nameKey) again to observe that ctx was not mutated.
 }
 
 func main() {
-	ctx := context.Background()
-	ctx = context.WithValue(ctx,"Name","John")
+	ctx := context.WithValue(context.Background(), nameKey, "John")
 	doSomething(ctx)
 }

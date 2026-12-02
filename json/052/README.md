@@ -1,157 +1,126 @@
-# Exercise 52: JSON Struct Tags
+# Exercise 52: JSON Struct Tags & `encoding/json/v2`
 
-## What are Struct Tags?
+## Mapping Custom Keys & Go 1.27's `encoding/json/v2`
 
-Struct tags are metadata attached to struct fields that provide instructions to packages like `encoding/json` on how to handle the fields during marshaling and unmarshaling.
+Struct tags map external JSON keys to idiomatic Go field names:
 
-## The Problem: Mismatched Field Names
-
-Sometimes JSON field names don't match Go conventions:
-
-```json
-{
-  "family name": "Smith",
-  "phone number": "555-1234"
+```go
+type Human struct {
+    Name        string `json:"family name"`
+    Description string `json:"what does he say"`
+    Nickname    string `json:"nickname,omitzero"`
 }
 ```
 
-Go struct field names must be valid identifiers (no spaces), but JSON can have any string as a field name.
+### What's New in Go 1.24–1.27
 
-## Solution: JSON Struct Tags
-
-Struct tags map JSON field names to Go struct fields:
-
-```go
-type Person struct {
-    FamilyName  string `json:"family name"`
-    PhoneNumber string `json:"phone number"`
-}
-```
-
-## Struct Tag Syntax
-
-The basic syntax is:
-```go
-FieldName DataType `json:"json_field_name"`
-```
-
-## Common JSON Struct Tag Options
-
-- **Custom name**: `json:"custom_name"`
-- **Ignore field**: `json:"-"`
-- **Omit if empty**: `json:",omitempty"`
-- **Omit with custom name**: `json:"custom_name,omitempty"`
-
-## Examples
-
-```go
-type User struct {
-    ID       int    `json:"id"`
-    FullName string `json:"full_name"`
-    Email    string `json:"email"`
-    Password string `json:"-"`              // Never include in JSON
-    Bio      string `json:"bio,omitempty"`  // Omit if empty
-}
-```
-
-## Why Use Struct Tags?
-
-1. **API Compatibility**: Match existing JSON APIs
-2. **Naming Conventions**: JSON uses snake_case, Go uses PascalCase
-3. **Field Control**: Hide sensitive fields, omit empty values
-4. **Legacy Data**: Work with existing JSON formats you can't change
+- **`omitzero` (Go 1.24+):** Omits any field whose value is its Go zero value (works cleanly for structs like `time.Time`, unlike `omitempty`).
+- **`encoding/json/v2` (Go 1.27):** A major revision of Go's JSON library now in the standard library alongside `encoding/json/jsontext`. It offers faster unmarshaling, variadic `Options`, stricter UTF-8 and duplicate-key validation, and case-sensitive field matching by default.
 
 ## Your Task
 
-The JSON has field names with spaces: `"family name"` and `"what does he say"`. You need to:
+1. Add JSON struct tags to `Human` to map `"family name"` and `"what does he say"`.
+2. Unmarshal the JSON using `encoding/json/v2` (`json.Unmarshal`) and check the error.
+3. Re-marshal `&human` and observe that the zero-valued `Nickname` field is omitted thanks to `omitzero`.
 
-1. **Add struct tags** to map these JSON field names to your Go struct fields
-2. **Ensure the unmarshaling works** with the custom field names
-3. **Verify the output** shows the correct values
-
-## Key Learning
-
-Struct tags bridge the gap between JSON naming conventions and Go naming conventions, allowing you to work with any JSON format regardless of its field naming style.
-
+<!-- starter:start -->
 ```go
-// Exercise: JSON!!
-
-// There is a json with custom fields names.
-// modify the Human struct to map the custom name, to a single-named variable in our GO code.
+// Exercise: JSON struct tags & encoding/json/v2 (Go 1.27)
+// Add struct tags to map custom JSON field names ("family name", "what does he say")
+// to clean Go struct fields, and decode using Go 1.27's encoding/json/v2 package.
 
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json/v2"
+	"fmt"
+	"log"
 )
 
-type Human struct {
-  Name string  // Add something here
-  Description string // Add something here
-  Dimensions Dimensions
+type Dimensions struct {
+	Height string `json:"height"`
+	Weight string `json:"weight"`
 }
 
-type Dimensions struct {
-  Height string
-  Weight string
+type Human struct {
+	Name        string     // TODO: Add json tag for "family name"
+	Description string     // TODO: Add json tag for "what does he say"
+	Nickname    string     `json:"nickname,omitzero"`
+	Dimensions  Dimensions `json:"dimensions"`
 }
 
 func main() {
-  humanJson := `{ "family name": "Rick",
-                  "what does he say": "has a grandson called Morty",
-                  "dimensions": { 
-                    "height": "1.80m",
-                    "weight": "50kg"
-                  }
-                }`
+	humanJSON := `{
+		"family name": "Rick",
+		"what does he say": "has a grandson called Morty",
+		"dimensions": {
+			"height": "1.80m",
+			"weight": "50kg"
+		}
+	}`
 
-  var human Human
-  json.Unmarshal([]byte(humanJson),&human)
-  fmt.Println(human.Name + " is old and " + human.Description)
+	var human Human
+	if err := json.Unmarshal([]byte(humanJSON), &human); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("%s is old and %s\n", human.Name, human.Description)
 }
 ```
+<!-- starter:end -->
 
 <details>
-<summary> Solution: </summary>
+<summary>Solution:</summary>
 
+<!-- solution:start -->
 ```go
-// Exercise: JSON!!
-
-// There is a json with custom fields names.
-// modify the Human struct to map the custom name, to a single-named variable in our GO code.
+// Exercise: JSON struct tags & encoding/json/v2 (Go 1.27)
+// Map custom JSON keys with struct tags and use Go 1.27's encoding/json/v2 (plus omitzero).
 
 package main
 
 import (
-    "fmt"
-    "encoding/json"
+	"encoding/json/v2"
+	"fmt"
+	"log"
 )
 
-type Human struct {
-  Name string `json:"family name"`
-  Description string `json:"what does he say"`
-  Dimensions Dimensions
+type Dimensions struct {
+	Height string `json:"height"`
+	Weight string `json:"weight"`
 }
 
-type Dimensions struct {
-  Height string
-  Weight string
+type Human struct {
+	Name        string     `json:"family name"`
+	Description string     `json:"what does he say"`
+	Nickname    string     `json:"nickname,omitzero"`
+	Dimensions  Dimensions `json:"dimensions"`
 }
 
 func main() {
-  humanJson := `{ "family name": "Rick",
-                  "what does he say": "has a grandson called Morty",
-                  "dimensions": { 
-                    "height": "1.80m",
-                    "weight": "50kg"
-                  }
-                }`
+	humanJSON := `{
+		"family name": "Rick",
+		"what does he say": "has a grandson called Morty",
+		"dimensions": {
+			"height": "1.80m",
+			"weight": "50kg"
+		}
+	}`
 
-  var human Human
-  json.Unmarshal([]byte(humanJson),&human)
-  fmt.Println(human.Name + " is old and " + human.Description)
+	var human Human
+	if err := json.Unmarshal([]byte(humanJSON), &human); err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf("%s is old and %s\n", human.Name, human.Description)
+
+	// Re-marshaling omits Nickname because it is zero and tagged with omitzero.
+	out, err := json.Marshal(&human)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("Marshaled JSON:", string(out))
 }
 ```
+<!-- solution:end -->
 
 </details>

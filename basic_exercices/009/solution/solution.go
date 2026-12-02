@@ -1,15 +1,14 @@
 // Exercise: For loops
-// Iterate through the array and add two (+2) to each value
+// Iterate through the array, add 2 to each element, and print the updated values.
 
 package main
 
 import "fmt"
 
-func main () {
-	
-	var arr = [10]int{0,1,2,3,4,5,6,7,8,9}
-	for i := 0; i < len(arr); i++ {
-		arr[i] = arr[i] + 2
+func main() {
+	arr := [10]int{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}
+	for i := range len(arr) {
+		arr[i] += 2
 		fmt.Println(arr[i])
 	}
 }

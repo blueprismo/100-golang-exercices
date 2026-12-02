@@ -1,8 +1,10 @@
 # 100 Exercises to Improve with Go (Go 1.27)
 
+> **Read as a GitBook:** [https://blueprismo.gitbook.io/basic-exercises](https://blueprismo.gitbook.io/basic-exercises)
+
 ## Intro
 
-I couldn't find a single hands-on repository with 100 progressive exercises for Go, and since Go is such a clean, enjoyable language, I decided to build one myself — written both as a runnable codebase and as a GitBook you can read straight through.
+I couldn't find a single hands-on repository with 100 progressive exercises for Go, and since Go is such a clean, enjoyable language, I decided to build one myself — written both as a runnable codebase and as a [GitBook](https://blueprismo.gitbook.io/basic-exercises) you can read straight through.
 
 The exercises assume basic familiarity with programming, but you can follow along even if you are completely new to Go.
 
